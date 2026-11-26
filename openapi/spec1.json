@@ -6,7 +6,7 @@
       "url": "https://dynasend.com/terms-and-conditions/"
     },
     "title": "Dynasend API",
-    "description": "# Introduction\n\nDynasend serves a REST API. Our API has predictable resource-oriented URLs, accepts form-encoded request bodies, returns JSON-encoded responses, and uses standard HTTP response codes, authentication, and verbs.\n\nThe base URLs for the Dynasend API are:\n\n- US: https://us-east-2.manage.dynasend.net/\n- EU: https://eu-west-1.manage.dynasend.net/\n\n#### Content-Type Header\n\n```\nContent-Type: \"application/json\"\n```\n",
+    "description": "# Introduction\n\nDynasend serves a REST API. Our API has predictable resource-oriented URLs, accepts form-encoded request bodies, returns JSON-encoded responses, and uses standard HTTP response codes, authentication, and verbs.\n\nThe base URLs for the Dynasend API are:\n\n- US: https://us-east-2.manage.dynasend.net/\n- EU: https://eu-west-1.manage.dynasend.net/\n\n#### Content-Type Header\n\n```\nContent-Type: \"application/json\"\n```\n# Webhooks\n\nDynasend can POST signed webhook events to HTTPS URLs you register in the\nmanager portal under **Developers → Webhooks**. There is no public API to create\nor rotate webhook endpoints. See\n[Webhook endpoints](https://docs.dynasend.com/developer/webhooks/) for setup,\nretries, and signature verification.\n\n## Events\n\n| Type                  | Description                              |\n| --------------------- | ---------------------------------------- |\n| `signature.published` | Live signature written for one person    |\n| `signature.removed`   | Live signature taken down for one person |\n| `webhook.test`        | Manual test from Nova; `data` is null    |\n\n## Delivery\n\n- Method: `POST` with `Content-Type: application/json`\n- Header: `Dynasend-Signature: t=<unix>,v1=<hmac-sha256>` over `{timestamp}.{rawBody}`\n- Header: `User-Agent: Dynasend-Webhooks`\n- Respond with HTTP 2xx to acknowledge. Other responses retry for 24 hours.\n\n```json\n{\n  \"id\": \"evt_01hxyzexample000000000000\",\n  \"object\": \"event\",\n  \"type\": \"signature.published\",\n  \"account\": \"acct_01hxyzexample000000000000\",\n  \"created_at\": \"2026-11-26T15:44:00+00:00\",\n  \"data\": {\n    \"id\": \"sig_01hxyzexample000000000000\",\n    \"object\": \"signature\",\n    \"email\": \"jane@example.com\"\n  }\n}\n```\n\n<SchemaDefinition schemaRef=\"#/components/schemas/webhookEvent\" showReadOnly={true} showWriteOnly={true} />\n",
     "termsOfService": "https://dynasend.com/terms-and-conditions/",
     "contact": {
       "name": "Dynasend Support",
@@ -890,6 +890,122 @@
         "additionalProperties": false,
         "title": "Rendered Signature"
       },
+      "WebhookEventSignatureData": {
+        "description": "Minimal signature reference included on `signature.published` and\n`signature.removed`. Fetch the full Signature from the signatures API.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Pretty ULID of the Signature.",
+            "type": "string",
+            "example": "sig_01hxyzexample000000000000"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "signature"
+            ]
+          },
+          "email": {
+            "description": "Signature email address.",
+            "type": "string",
+            "format": "email",
+            "example": "jane@example.com"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "email"
+        ],
+        "title": "Webhook event signature data"
+      },
+      "WebhookEvent": {
+        "description": "Thin envelope Dynasend POSTs to a webhook endpoint. Field data and rendered\nHTML stay on the signatures API. Deduplicate on `id`.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Stable webhook delivery / event identifier. Reused across retries.",
+            "type": "string",
+            "example": "evt_01hxyzexample000000000000"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "event"
+            ]
+          },
+          "type": {
+            "description": "Webhook event type.",
+            "type": "string",
+            "example": "signature.published",
+            "enum": [
+              "signature.published",
+              "signature.removed",
+              "webhook.test"
+            ]
+          },
+          "account": {
+            "description": "Pretty ULID of the Account that owns the webhook endpoint.",
+            "type": "string",
+            "example": "acct_01hxyzexample000000000000"
+          },
+          "created_at": {
+            "description": "Time at which the event was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-26T15:44:00+00:00"
+          },
+          "data": {
+            "description": "Signature summary for signature events. Null for `webhook.test`.",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "title": "Webhook event signature data",
+                "description": "Minimal signature reference included on `signature.published` and\n`signature.removed`. Fetch the full Signature from the signatures API.",
+                "type": "object",
+                "required": [
+                  "id",
+                  "object",
+                  "email"
+                ],
+                "properties": {
+                  "id": {
+                    "description": "Pretty ULID of the Signature.",
+                    "type": "string",
+                    "example": "sig_01hxyzexample000000000000"
+                  },
+                  "object": {
+                    "type": "string",
+                    "enum": [
+                      "signature"
+                    ]
+                  },
+                  "email": {
+                    "description": "Signature email address.",
+                    "type": "string",
+                    "format": "email",
+                    "example": "jane@example.com"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "type",
+          "account",
+          "created_at",
+          "data"
+        ],
+        "title": "Webhook event"
+      },
       "signature": {
         "description": "This object represents a signature of your account.",
         "type": "object",
@@ -969,6 +1085,122 @@
         },
         "additionalProperties": false,
         "title": "Signature"
+      },
+      "webhookEvent": {
+        "description": "Thin envelope Dynasend POSTs to a webhook endpoint. Field data and rendered\nHTML stay on the signatures API. Deduplicate on `id`.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Stable webhook delivery / event identifier. Reused across retries.",
+            "type": "string",
+            "example": "evt_01hxyzexample000000000000"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "event"
+            ]
+          },
+          "type": {
+            "description": "Webhook event type.",
+            "type": "string",
+            "example": "signature.published",
+            "enum": [
+              "signature.published",
+              "signature.removed",
+              "webhook.test"
+            ]
+          },
+          "account": {
+            "description": "Pretty ULID of the Account that owns the webhook endpoint.",
+            "type": "string",
+            "example": "acct_01hxyzexample000000000000"
+          },
+          "created_at": {
+            "description": "Time at which the event was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-26T15:44:00+00:00"
+          },
+          "data": {
+            "description": "Signature summary for signature events. Null for `webhook.test`.",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "title": "Webhook event signature data",
+                "description": "Minimal signature reference included on `signature.published` and\n`signature.removed`. Fetch the full Signature from the signatures API.",
+                "type": "object",
+                "required": [
+                  "id",
+                  "object",
+                  "email"
+                ],
+                "properties": {
+                  "id": {
+                    "description": "Pretty ULID of the Signature.",
+                    "type": "string",
+                    "example": "sig_01hxyzexample000000000000"
+                  },
+                  "object": {
+                    "type": "string",
+                    "enum": [
+                      "signature"
+                    ]
+                  },
+                  "email": {
+                    "description": "Signature email address.",
+                    "type": "string",
+                    "format": "email",
+                    "example": "jane@example.com"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "type",
+          "account",
+          "created_at",
+          "data"
+        ],
+        "title": "Webhook event"
+      },
+      "webhookEventSignatureData": {
+        "description": "Minimal signature reference included on `signature.published` and\n`signature.removed`. Fetch the full Signature from the signatures API.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Pretty ULID of the Signature.",
+            "type": "string",
+            "example": "sig_01hxyzexample000000000000"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "signature"
+            ]
+          },
+          "email": {
+            "description": "Signature email address.",
+            "type": "string",
+            "format": "email",
+            "example": "jane@example.com"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "email"
+        ],
+        "title": "Webhook event signature data"
       }
     },
     "examples": {
@@ -996,6 +1228,10 @@
     {
       "name": "Signatures",
       "description": "This object represents a signature of your account.\n\n<SchemaDefinition schemaRef=\"#/components/schemas/signature\" exampleRef=\"#/components/examples/signature\" showReadOnly={true} showWriteOnly={true} />\n"
+    },
+    {
+      "name": "Webhooks",
+      "description": "Outbound webhook events Dynasend POSTs to your webhook endpoints.\nManage endpoints in the manager portal. See\n[Webhook endpoints](https://docs.dynasend.com/developer/webhooks/).\n\n<SchemaDefinition schemaRef=\"#/components/schemas/webhookEvent\" showReadOnly={true} showWriteOnly={true} />\n"
     }
   ],
   "externalDocs": {
@@ -1006,5 +1242,375 @@
     {
       "SecretKeyAuthentication": []
     }
-  ]
+  ],
+  "webhooks": {
+    "signaturePublished": {
+      "post": {
+        "operationId": "webhookSignaturePublished",
+        "summary": "signature.published",
+        "description": "Sent after one person's live signature has been written.\nDeduplicate on `id`. Fetch full Signature data from `/v1/signatures/{id}`.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Thin envelope Dynasend POSTs to a webhook endpoint. Field data and rendered\nHTML stay on the signatures API. Deduplicate on `id`.",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "description": "Stable webhook delivery / event identifier. Reused across retries.",
+                    "type": "string",
+                    "example": "evt_01hxyzexample000000000000"
+                  },
+                  "object": {
+                    "type": "string",
+                    "enum": [
+                      "event"
+                    ]
+                  },
+                  "type": {
+                    "description": "Webhook event type.",
+                    "type": "string",
+                    "example": "signature.published",
+                    "enum": [
+                      "signature.published",
+                      "signature.removed",
+                      "webhook.test"
+                    ]
+                  },
+                  "account": {
+                    "description": "Pretty ULID of the Account that owns the webhook endpoint.",
+                    "type": "string",
+                    "example": "acct_01hxyzexample000000000000"
+                  },
+                  "created_at": {
+                    "description": "Time at which the event was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).",
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-11-26T15:44:00+00:00"
+                  },
+                  "data": {
+                    "description": "Signature summary for signature events. Null for `webhook.test`.",
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "title": "Webhook event signature data",
+                        "description": "Minimal signature reference included on `signature.published` and\n`signature.removed`. Fetch the full Signature from the signatures API.",
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "object",
+                          "email"
+                        ],
+                        "properties": {
+                          "id": {
+                            "description": "Pretty ULID of the Signature.",
+                            "type": "string",
+                            "example": "sig_01hxyzexample000000000000"
+                          },
+                          "object": {
+                            "type": "string",
+                            "enum": [
+                              "signature"
+                            ]
+                          },
+                          "email": {
+                            "description": "Signature email address.",
+                            "type": "string",
+                            "format": "email",
+                            "example": "jane@example.com"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "object",
+                  "type",
+                  "account",
+                  "created_at",
+                  "data"
+                ],
+                "title": "Webhook event"
+              },
+              "examples": {
+                "published": {
+                  "value": {
+                    "id": "evt_01hxyzexample000000000000",
+                    "object": "event",
+                    "type": "signature.published",
+                    "account": "acct_01hxyzexample000000000000",
+                    "created_at": "2026-11-26T15:44:00+00:00",
+                    "data": {
+                      "id": "sig_01hxyzexample000000000000",
+                      "object": "signature",
+                      "email": "jane@example.com"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Acknowledge the delivery. Any non-2xx response is retried."
+          }
+        },
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "signatureRemoved": {
+      "post": {
+        "operationId": "webhookSignatureRemoved",
+        "summary": "signature.removed",
+        "description": "Sent when one person's live signature is taken down.\nA follow-up GET for that Signature may already 404.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Thin envelope Dynasend POSTs to a webhook endpoint. Field data and rendered\nHTML stay on the signatures API. Deduplicate on `id`.",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "description": "Stable webhook delivery / event identifier. Reused across retries.",
+                    "type": "string",
+                    "example": "evt_01hxyzexample000000000000"
+                  },
+                  "object": {
+                    "type": "string",
+                    "enum": [
+                      "event"
+                    ]
+                  },
+                  "type": {
+                    "description": "Webhook event type.",
+                    "type": "string",
+                    "example": "signature.published",
+                    "enum": [
+                      "signature.published",
+                      "signature.removed",
+                      "webhook.test"
+                    ]
+                  },
+                  "account": {
+                    "description": "Pretty ULID of the Account that owns the webhook endpoint.",
+                    "type": "string",
+                    "example": "acct_01hxyzexample000000000000"
+                  },
+                  "created_at": {
+                    "description": "Time at which the event was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).",
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-11-26T15:44:00+00:00"
+                  },
+                  "data": {
+                    "description": "Signature summary for signature events. Null for `webhook.test`.",
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "title": "Webhook event signature data",
+                        "description": "Minimal signature reference included on `signature.published` and\n`signature.removed`. Fetch the full Signature from the signatures API.",
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "object",
+                          "email"
+                        ],
+                        "properties": {
+                          "id": {
+                            "description": "Pretty ULID of the Signature.",
+                            "type": "string",
+                            "example": "sig_01hxyzexample000000000000"
+                          },
+                          "object": {
+                            "type": "string",
+                            "enum": [
+                              "signature"
+                            ]
+                          },
+                          "email": {
+                            "description": "Signature email address.",
+                            "type": "string",
+                            "format": "email",
+                            "example": "jane@example.com"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "object",
+                  "type",
+                  "account",
+                  "created_at",
+                  "data"
+                ],
+                "title": "Webhook event"
+              },
+              "examples": {
+                "removed": {
+                  "value": {
+                    "id": "evt_01hxyzexample000000000001",
+                    "object": "event",
+                    "type": "signature.removed",
+                    "account": "acct_01hxyzexample000000000000",
+                    "created_at": "2026-11-26T16:01:00+00:00",
+                    "data": {
+                      "id": "sig_01hxyzexample000000000000",
+                      "object": "signature",
+                      "email": "jane@example.com"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Acknowledge the delivery. Any non-2xx response is retried."
+          }
+        },
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "webhookTest": {
+      "post": {
+        "operationId": "webhookTest",
+        "summary": "webhook.test",
+        "description": "Manual test from Nova. `data` is null. Does not count toward the\nendpoint failure limit.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Thin envelope Dynasend POSTs to a webhook endpoint. Field data and rendered\nHTML stay on the signatures API. Deduplicate on `id`.",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "description": "Stable webhook delivery / event identifier. Reused across retries.",
+                    "type": "string",
+                    "example": "evt_01hxyzexample000000000000"
+                  },
+                  "object": {
+                    "type": "string",
+                    "enum": [
+                      "event"
+                    ]
+                  },
+                  "type": {
+                    "description": "Webhook event type.",
+                    "type": "string",
+                    "example": "signature.published",
+                    "enum": [
+                      "signature.published",
+                      "signature.removed",
+                      "webhook.test"
+                    ]
+                  },
+                  "account": {
+                    "description": "Pretty ULID of the Account that owns the webhook endpoint.",
+                    "type": "string",
+                    "example": "acct_01hxyzexample000000000000"
+                  },
+                  "created_at": {
+                    "description": "Time at which the event was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).",
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-11-26T15:44:00+00:00"
+                  },
+                  "data": {
+                    "description": "Signature summary for signature events. Null for `webhook.test`.",
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "title": "Webhook event signature data",
+                        "description": "Minimal signature reference included on `signature.published` and\n`signature.removed`. Fetch the full Signature from the signatures API.",
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "object",
+                          "email"
+                        ],
+                        "properties": {
+                          "id": {
+                            "description": "Pretty ULID of the Signature.",
+                            "type": "string",
+                            "example": "sig_01hxyzexample000000000000"
+                          },
+                          "object": {
+                            "type": "string",
+                            "enum": [
+                              "signature"
+                            ]
+                          },
+                          "email": {
+                            "description": "Signature email address.",
+                            "type": "string",
+                            "format": "email",
+                            "example": "jane@example.com"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "object",
+                  "type",
+                  "account",
+                  "created_at",
+                  "data"
+                ],
+                "title": "Webhook event"
+              },
+              "examples": {
+                "test": {
+                  "value": {
+                    "id": "evt_01hxyzexample000000000002",
+                    "object": "event",
+                    "type": "webhook.test",
+                    "account": "acct_01hxyzexample000000000000",
+                    "created_at": "2026-11-26T16:05:00+00:00",
+                    "data": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Acknowledge the delivery. Any non-2xx response is retried."
+          }
+        },
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    }
+  }
 }
