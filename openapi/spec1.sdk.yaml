@@ -66,7 +66,7 @@ info:
   x-logo:
     url: https://docs.dynasend.com/img/logo.svg
     altText: Dynasend
-  version: 2022-08-01
+  version: 2026-11-26
 servers:
   - url: https://us-east-2.manage.dynasend.net
     description: US API server
@@ -142,20 +142,49 @@ paths:
                           readOnly: true
                         program:
                           description: |
-                            Program properties.
+                            Program assigned to this signature. Includes the stable program id.
                           type:
                             - object
                             - 'null'
                           example:
+                            id: program_01grz8nvrgem73h57aa9sh8qpq
                             name: Default Program
-                          additionalProperties:
-                            maxLength: 500
-                            type:
-                              - string
-                              - 'null'
-                              - number
-                              - boolean
-                          properties: {}
+                          additionalProperties: false
+                          properties:
+                            id:
+                              type: string
+                              example: program_01grz8nvrgem73h57aa9sh8qpq
+                            name:
+                              type: string
+                              example: Default Program
+                        location:
+                          description: |
+                            Directly assigned location, if any. This is not the inheritance cascade.
+                          type:
+                            - object
+                            - 'null'
+                          example:
+                            id: location_01grz8nvrgem73h57aa9sh8qpq
+                          additionalProperties: false
+                          properties:
+                            id:
+                              type: string
+                              example: location_01grz8nvrgem73h57aa9sh8qpq
+                        groups:
+                          description: |
+                            Signature groups this signature belongs to.
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                example: sig_grp_01grz8nvrgem73h57aa9sh8qpq
+                            additionalProperties: false
+                            required:
+                              - id
+                          example:
+                            - id: sig_grp_01grz8nvrgem73h57aa9sh8qpq
                         created_at:
                           description: 'Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8). Example: `2015-10-21T08:29:31-03:00`.'
                           type: string
@@ -227,7 +256,12 @@ paths:
                       last_name: Doe
                       title: CTO
                     program:
+                      id: program_01grz8nvrgem73h57aa9sh8qpq
                       name: Default Program
+                    location:
+                      id: location_01grz8nvrgem73h57aa9sh8qpq
+                    groups:
+                      - id: sig_grp_01grz8nvrgem73h57aa9sh8qpq
                     created_at: 2021-07-05T12:24:32-03:00
                     updated_at: 2021-07-05T12:24:32-03:00
                 links:
@@ -395,20 +429,49 @@ paths:
                         readOnly: true
                       program:
                         description: |
-                          Program properties.
+                          Program assigned to this signature. Includes the stable program id.
                         type:
                           - object
                           - 'null'
                         example:
+                          id: program_01grz8nvrgem73h57aa9sh8qpq
                           name: Default Program
-                        additionalProperties:
-                          maxLength: 500
-                          type:
-                            - string
-                            - 'null'
-                            - number
-                            - boolean
-                        properties: {}
+                        additionalProperties: false
+                        properties:
+                          id:
+                            type: string
+                            example: program_01grz8nvrgem73h57aa9sh8qpq
+                          name:
+                            type: string
+                            example: Default Program
+                      location:
+                        description: |
+                          Directly assigned location, if any. This is not the inheritance cascade.
+                        type:
+                          - object
+                          - 'null'
+                        example:
+                          id: location_01grz8nvrgem73h57aa9sh8qpq
+                        additionalProperties: false
+                        properties:
+                          id:
+                            type: string
+                            example: location_01grz8nvrgem73h57aa9sh8qpq
+                      groups:
+                        description: |
+                          Signature groups this signature belongs to.
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: sig_grp_01grz8nvrgem73h57aa9sh8qpq
+                          additionalProperties: false
+                          required:
+                            - id
+                        example:
+                          - id: sig_grp_01grz8nvrgem73h57aa9sh8qpq
                       created_at:
                         description: 'Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8). Example: `2015-10-21T08:29:31-03:00`.'
                         type: string
@@ -869,6 +932,2148 @@ paths:
 
             response = http.request(request)
             puts response.read_body
+  /v1/locations:
+    get:
+      operationId: LocationsGetLocations
+      summary: List all locations
+      description: Oldest locations will be first on the list.
+      parameters:
+        - name: limit
+          in: query
+          description: A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 25.
+          required: false
+          schema:
+            type: integer
+          example: 20
+        - name: cursor
+          in: query
+          description: Pagination cursor
+          required: false
+          schema:
+            type: string
+          example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      title: Location
+                      description: An office or address on your account.
+                      type: object
+                      properties:
+                        id:
+                          description: Unique identifier for the Location.
+                          type: string
+                          example: location_01grz8nvrgem73h57aa9sh8qpq
+                          readOnly: true
+                        object:
+                          type: string
+                          enum:
+                            - location
+                        name:
+                          type: string
+                          example: Headquarters
+                        address_line_1:
+                          type:
+                            - string
+                            - 'null'
+                          example: 123 Main St
+                        address_line_2:
+                          type:
+                            - string
+                            - 'null'
+                          example: Suite 400
+                        city:
+                          type:
+                            - string
+                            - 'null'
+                          example: Austin
+                        state:
+                          type:
+                            - string
+                            - 'null'
+                          example: TX
+                        postal_code:
+                          type:
+                            - string
+                            - 'null'
+                          example: '78701'
+                        country:
+                          type:
+                            - string
+                            - 'null'
+                          example: US
+                        latitude:
+                          type:
+                            - string
+                            - 'null'
+                          example: '30.2672'
+                        longitude:
+                          type:
+                            - string
+                            - 'null'
+                          example: '-97.7431'
+                        map_url:
+                          type:
+                            - string
+                            - 'null'
+                          example: https://maps.example.com/hq
+                        formatted:
+                          description: Joined postal address for display.
+                          type: string
+                          example: 123 Main St, Austin, TX, 78701, US
+                        metadata:
+                          description: Account-defined location metadata fields.
+                          type:
+                            - object
+                            - 'null'
+                          example:
+                            phone: 555-0100
+                          additionalProperties:
+                            maxLength: 500
+                            type:
+                              - string
+                              - 'null'
+                              - number
+                              - boolean
+                        recently_moved:
+                          type: boolean
+                          example: false
+                        recently_moved_start_date:
+                          type:
+                            - string
+                            - 'null'
+                          format: date
+                          example: 2026-01-01
+                        recently_moved_end_date:
+                          type:
+                            - string
+                            - 'null'
+                          format: date
+                          example: 2026-03-01
+                        created_at:
+                          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2022-02-11T23:19:22-03:00
+                        updated_at:
+                          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2022-02-11T23:19:22-03:00
+                      additionalProperties: false
+                  links:
+                    description: Pagination links
+                    type: object
+                    properties:
+                      first:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      last:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      next:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures?cursor=eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                      prev:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures?cursor=eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                    title: Response Meta
+                  meta:
+                    description: Pagination metadata
+                    type: object
+                    properties:
+                      next_cursor:
+                        description: Next pagination cursor.
+                        type:
+                          - 'null'
+                          - string
+                        example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                      path:
+                        type: string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      per_page:
+                        type: number
+                        example: 25
+                      prev_cursor:
+                        description: Previous pagination cursor.
+                        type:
+                          - 'null'
+                          - string
+                        example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                    title: Response Meta
+                required:
+                  - data
+              example:
+                data:
+                  - id: location_01grz8nvrgem73h57aa9sh8qpq
+                    object: location
+                    name: Headquarters
+                    address_line_1: 123 Main St
+                    address_line_2: null
+                    city: Austin
+                    state: TX
+                    postal_code: '78701'
+                    country: US
+                    latitude: null
+                    longitude: null
+                    map_url: null
+                    formatted: 123 Main St, Austin, TX, 78701, US
+                    metadata:
+                      phone: 555-0100
+                    recently_moved: false
+                    recently_moved_start_date: null
+                    recently_moved_end_date: null
+                    created_at: 2021-07-05T12:24:32-03:00
+                    updated_at: 2021-07-05T12:24:32-03:00
+                links:
+                  first: null
+                  last: null
+                  next: null
+                  prev: null
+                meta:
+                  next_cursor: null
+                  path: https://us-east-2.manage.dynasend.net/v1/locations
+                  per_page: 25
+                  prev_cursor: null
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Unauthorized response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Unauthorized
+                    title: Unauthorized
+      tags:
+        - Locations
+      x-codeSamples:
+        - lang: Shell + Curl
+          source: |-
+            curl --request GET \
+              --url 'https://us-east-2.manage.dynasend.net/v1/locations?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE' \
+              --header 'Authorization: Bearer REPLACE_BEARER_TOKEN'
+        - lang: Node + Request
+          source: |
+            const request = require('request');
+
+            const options = {
+              method: 'GET',
+              url: 'https://us-east-2.manage.dynasend.net/v1/locations',
+              qs: {limit: 'SOME_INTEGER_VALUE', cursor: 'SOME_STRING_VALUE'},
+              headers: {Authorization: 'Bearer REPLACE_BEARER_TOKEN'}
+            };
+
+            request(options, function (error, response, body) {
+              if (error) throw new Error(error);
+
+              console.log(body);
+            });
+        - lang: Php + Http1
+          source: |-
+            <?php
+
+            $request = new HttpRequest();
+            $request->setUrl('https://us-east-2.manage.dynasend.net/v1/locations');
+            $request->setMethod(HTTP_METH_GET);
+
+            $request->setQueryData([
+              'limit' => 'SOME_INTEGER_VALUE',
+              'cursor' => 'SOME_STRING_VALUE'
+            ]);
+
+            $request->setHeaders([
+              'Authorization' => 'Bearer REPLACE_BEARER_TOKEN'
+            ]);
+
+            try {
+              $response = $request->send();
+
+              echo $response->getBody();
+            } catch (HttpException $ex) {
+              echo $ex;
+            }
+        - lang: Python + Requests
+          source: |-
+            import requests
+
+            url = "https://us-east-2.manage.dynasend.net/v1/locations"
+
+            querystring = {"limit":"SOME_INTEGER_VALUE","cursor":"SOME_STRING_VALUE"}
+
+            headers = {"Authorization": "Bearer REPLACE_BEARER_TOKEN"}
+
+            response = requests.request("GET", url, headers=headers, params=querystring)
+
+            print(response.text)
+        - lang: Java + Unirest
+          source: |-
+            HttpResponse<String> response = Unirest.get("https://us-east-2.manage.dynasend.net/v1/locations?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE")
+              .header("Authorization", "Bearer REPLACE_BEARER_TOKEN")
+              .asString();
+        - lang: Ruby + Native
+          source: |-
+            require 'uri'
+            require 'net/http'
+            require 'openssl'
+
+            url = URI("https://us-east-2.manage.dynasend.net/v1/locations?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE")
+
+            http = Net::HTTP.new(url.host, url.port)
+            http.use_ssl = true
+            http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+
+            request = Net::HTTP::Get.new(url)
+            request["Authorization"] = 'Bearer REPLACE_BEARER_TOKEN'
+
+            response = http.request(request)
+            puts response.read_body
+  /v1/locations/{id}:
+    get:
+      operationId: LocationsGetLocation
+      summary: Retrieve a location
+      description: Retrieve a location.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: location_01grz8nvrgem73h57aa9sh8qpq
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    description: An office or address on your account.
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        description: Unique identifier for the Location.
+                        type: string
+                        example: location_01grz8nvrgem73h57aa9sh8qpq
+                        readOnly: true
+                      object:
+                        type: string
+                        enum:
+                          - location
+                      name:
+                        type: string
+                        example: Headquarters
+                      address_line_1:
+                        type:
+                          - string
+                          - 'null'
+                        example: 123 Main St
+                      address_line_2:
+                        type:
+                          - string
+                          - 'null'
+                        example: Suite 400
+                      city:
+                        type:
+                          - string
+                          - 'null'
+                        example: Austin
+                      state:
+                        type:
+                          - string
+                          - 'null'
+                        example: TX
+                      postal_code:
+                        type:
+                          - string
+                          - 'null'
+                        example: '78701'
+                      country:
+                        type:
+                          - string
+                          - 'null'
+                        example: US
+                      latitude:
+                        type:
+                          - string
+                          - 'null'
+                        example: '30.2672'
+                      longitude:
+                        type:
+                          - string
+                          - 'null'
+                        example: '-97.7431'
+                      map_url:
+                        type:
+                          - string
+                          - 'null'
+                        example: https://maps.example.com/hq
+                      formatted:
+                        description: Joined postal address for display.
+                        type: string
+                        example: 123 Main St, Austin, TX, 78701, US
+                      metadata:
+                        description: Account-defined location metadata fields.
+                        type:
+                          - object
+                          - 'null'
+                        example:
+                          phone: 555-0100
+                        additionalProperties:
+                          maxLength: 500
+                          type:
+                            - string
+                            - 'null'
+                            - number
+                            - boolean
+                      recently_moved:
+                        type: boolean
+                        example: false
+                      recently_moved_start_date:
+                        type:
+                          - string
+                          - 'null'
+                        format: date
+                        example: 2026-01-01
+                      recently_moved_end_date:
+                        type:
+                          - string
+                          - 'null'
+                        format: date
+                        example: 2026-03-01
+                      created_at:
+                        description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                        type: string
+                        format: date-time
+                        example: 2022-02-11T23:19:22-03:00
+                      updated_at:
+                        description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                        type: string
+                        format: date-time
+                        example: 2022-02-11T23:19:22-03:00
+                    title: Location
+                required:
+                  - data
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Unauthorized response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Unauthorized
+                    title: Unauthorized
+        '404':
+          description: Object not found
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Not Found response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Record not found
+                    title: Not Found
+      tags:
+        - Locations
+      x-codeSamples:
+        - lang: Shell + Curl
+          source: |-
+            curl --request GET \
+              --url https://us-east-2.manage.dynasend.net/v1/locations/location_01grz8nvrgem73h57aa9sh8qpq \
+              --header 'Authorization: Bearer REPLACE_BEARER_TOKEN'
+        - lang: Node + Request
+          source: |
+            const request = require('request');
+
+            const options = {
+              method: 'GET',
+              url: 'https://us-east-2.manage.dynasend.net/v1/locations/location_01grz8nvrgem73h57aa9sh8qpq',
+              headers: {Authorization: 'Bearer REPLACE_BEARER_TOKEN'}
+            };
+
+            request(options, function (error, response, body) {
+              if (error) throw new Error(error);
+
+              console.log(body);
+            });
+        - lang: Php + Http1
+          source: |-
+            <?php
+
+            $request = new HttpRequest();
+            $request->setUrl('https://us-east-2.manage.dynasend.net/v1/locations/location_01grz8nvrgem73h57aa9sh8qpq');
+            $request->setMethod(HTTP_METH_GET);
+
+            $request->setHeaders([
+              'Authorization' => 'Bearer REPLACE_BEARER_TOKEN'
+            ]);
+
+            try {
+              $response = $request->send();
+
+              echo $response->getBody();
+            } catch (HttpException $ex) {
+              echo $ex;
+            }
+        - lang: Python + Requests
+          source: |-
+            import requests
+
+            url = "https://us-east-2.manage.dynasend.net/v1/locations/location_01grz8nvrgem73h57aa9sh8qpq"
+
+            headers = {"Authorization": "Bearer REPLACE_BEARER_TOKEN"}
+
+            response = requests.request("GET", url, headers=headers)
+
+            print(response.text)
+        - lang: Java + Unirest
+          source: |-
+            HttpResponse<String> response = Unirest.get("https://us-east-2.manage.dynasend.net/v1/locations/location_01grz8nvrgem73h57aa9sh8qpq")
+              .header("Authorization", "Bearer REPLACE_BEARER_TOKEN")
+              .asString();
+        - lang: Ruby + Native
+          source: |-
+            require 'uri'
+            require 'net/http'
+            require 'openssl'
+
+            url = URI("https://us-east-2.manage.dynasend.net/v1/locations/location_01grz8nvrgem73h57aa9sh8qpq")
+
+            http = Net::HTTP.new(url.host, url.port)
+            http.use_ssl = true
+            http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+
+            request = Net::HTTP::Get.new(url)
+            request["Authorization"] = 'Bearer REPLACE_BEARER_TOKEN'
+
+            response = http.request(request)
+            puts response.read_body
+  /v1/programs:
+    get:
+      operationId: ProgramsGetPrograms
+      summary: List all programs
+      description: Oldest programs will be first on the list. Soft-deleted programs are omitted.
+      parameters:
+        - name: limit
+          in: query
+          description: A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 25.
+          required: false
+          schema:
+            type: integer
+          example: 20
+        - name: cursor
+          in: query
+          description: Pagination cursor
+          required: false
+          schema:
+            type: string
+          example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      title: Program
+                      description: A thin Program record on your account. Templates and form definitions are not included.
+                      type: object
+                      properties:
+                        id:
+                          description: Unique identifier for the Program.
+                          type: string
+                          example: program_01grz8nvrgem73h57aa9sh8qpq
+                          readOnly: true
+                        object:
+                          type: string
+                          enum:
+                            - program
+                        name:
+                          type: string
+                          example: Default Program
+                        created_at:
+                          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2022-02-11T23:19:22-03:00
+                        updated_at:
+                          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2022-02-11T23:19:22-03:00
+                      additionalProperties: false
+                  links:
+                    description: Pagination links
+                    type: object
+                    properties:
+                      first:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      last:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      next:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures?cursor=eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                      prev:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures?cursor=eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                    title: Response Meta
+                  meta:
+                    description: Pagination metadata
+                    type: object
+                    properties:
+                      next_cursor:
+                        description: Next pagination cursor.
+                        type:
+                          - 'null'
+                          - string
+                        example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                      path:
+                        type: string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      per_page:
+                        type: number
+                        example: 25
+                      prev_cursor:
+                        description: Previous pagination cursor.
+                        type:
+                          - 'null'
+                          - string
+                        example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                    title: Response Meta
+                required:
+                  - data
+              example:
+                data:
+                  - id: program_01grz8nvrgem73h57aa9sh8qpq
+                    object: program
+                    name: Default Program
+                    created_at: 2021-07-05T12:24:32-03:00
+                    updated_at: 2021-07-05T12:24:32-03:00
+                links:
+                  first: null
+                  last: null
+                  next: null
+                  prev: null
+                meta:
+                  next_cursor: null
+                  path: https://us-east-2.manage.dynasend.net/v1/programs
+                  per_page: 25
+                  prev_cursor: null
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Unauthorized response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Unauthorized
+                    title: Unauthorized
+      tags:
+        - Programs
+      x-codeSamples:
+        - lang: Shell + Curl
+          source: |-
+            curl --request GET \
+              --url 'https://us-east-2.manage.dynasend.net/v1/programs?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE' \
+              --header 'Authorization: Bearer REPLACE_BEARER_TOKEN'
+        - lang: Node + Request
+          source: |
+            const request = require('request');
+
+            const options = {
+              method: 'GET',
+              url: 'https://us-east-2.manage.dynasend.net/v1/programs',
+              qs: {limit: 'SOME_INTEGER_VALUE', cursor: 'SOME_STRING_VALUE'},
+              headers: {Authorization: 'Bearer REPLACE_BEARER_TOKEN'}
+            };
+
+            request(options, function (error, response, body) {
+              if (error) throw new Error(error);
+
+              console.log(body);
+            });
+        - lang: Php + Http1
+          source: |-
+            <?php
+
+            $request = new HttpRequest();
+            $request->setUrl('https://us-east-2.manage.dynasend.net/v1/programs');
+            $request->setMethod(HTTP_METH_GET);
+
+            $request->setQueryData([
+              'limit' => 'SOME_INTEGER_VALUE',
+              'cursor' => 'SOME_STRING_VALUE'
+            ]);
+
+            $request->setHeaders([
+              'Authorization' => 'Bearer REPLACE_BEARER_TOKEN'
+            ]);
+
+            try {
+              $response = $request->send();
+
+              echo $response->getBody();
+            } catch (HttpException $ex) {
+              echo $ex;
+            }
+        - lang: Python + Requests
+          source: |-
+            import requests
+
+            url = "https://us-east-2.manage.dynasend.net/v1/programs"
+
+            querystring = {"limit":"SOME_INTEGER_VALUE","cursor":"SOME_STRING_VALUE"}
+
+            headers = {"Authorization": "Bearer REPLACE_BEARER_TOKEN"}
+
+            response = requests.request("GET", url, headers=headers, params=querystring)
+
+            print(response.text)
+        - lang: Java + Unirest
+          source: |-
+            HttpResponse<String> response = Unirest.get("https://us-east-2.manage.dynasend.net/v1/programs?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE")
+              .header("Authorization", "Bearer REPLACE_BEARER_TOKEN")
+              .asString();
+        - lang: Ruby + Native
+          source: |-
+            require 'uri'
+            require 'net/http'
+            require 'openssl'
+
+            url = URI("https://us-east-2.manage.dynasend.net/v1/programs?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE")
+
+            http = Net::HTTP.new(url.host, url.port)
+            http.use_ssl = true
+            http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+
+            request = Net::HTTP::Get.new(url)
+            request["Authorization"] = 'Bearer REPLACE_BEARER_TOKEN'
+
+            response = http.request(request)
+            puts response.read_body
+  /v1/programs/{id}:
+    get:
+      operationId: ProgramsGetProgram
+      summary: Retrieve a program
+      description: Retrieve a program. Soft-deleted programs return 404.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: program_01grz8nvrgem73h57aa9sh8qpq
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    description: A thin Program record on your account. Templates and form definitions are not included.
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        description: Unique identifier for the Program.
+                        type: string
+                        example: program_01grz8nvrgem73h57aa9sh8qpq
+                        readOnly: true
+                      object:
+                        type: string
+                        enum:
+                          - program
+                      name:
+                        type: string
+                        example: Default Program
+                      created_at:
+                        description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                        type: string
+                        format: date-time
+                        example: 2022-02-11T23:19:22-03:00
+                      updated_at:
+                        description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                        type: string
+                        format: date-time
+                        example: 2022-02-11T23:19:22-03:00
+                    title: Program
+                required:
+                  - data
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Unauthorized response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Unauthorized
+                    title: Unauthorized
+        '404':
+          description: Object not found
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Not Found response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Record not found
+                    title: Not Found
+      tags:
+        - Programs
+      x-codeSamples:
+        - lang: Shell + Curl
+          source: |-
+            curl --request GET \
+              --url https://us-east-2.manage.dynasend.net/v1/programs/program_01grz8nvrgem73h57aa9sh8qpq \
+              --header 'Authorization: Bearer REPLACE_BEARER_TOKEN'
+        - lang: Node + Request
+          source: |
+            const request = require('request');
+
+            const options = {
+              method: 'GET',
+              url: 'https://us-east-2.manage.dynasend.net/v1/programs/program_01grz8nvrgem73h57aa9sh8qpq',
+              headers: {Authorization: 'Bearer REPLACE_BEARER_TOKEN'}
+            };
+
+            request(options, function (error, response, body) {
+              if (error) throw new Error(error);
+
+              console.log(body);
+            });
+        - lang: Php + Http1
+          source: |-
+            <?php
+
+            $request = new HttpRequest();
+            $request->setUrl('https://us-east-2.manage.dynasend.net/v1/programs/program_01grz8nvrgem73h57aa9sh8qpq');
+            $request->setMethod(HTTP_METH_GET);
+
+            $request->setHeaders([
+              'Authorization' => 'Bearer REPLACE_BEARER_TOKEN'
+            ]);
+
+            try {
+              $response = $request->send();
+
+              echo $response->getBody();
+            } catch (HttpException $ex) {
+              echo $ex;
+            }
+        - lang: Python + Requests
+          source: |-
+            import requests
+
+            url = "https://us-east-2.manage.dynasend.net/v1/programs/program_01grz8nvrgem73h57aa9sh8qpq"
+
+            headers = {"Authorization": "Bearer REPLACE_BEARER_TOKEN"}
+
+            response = requests.request("GET", url, headers=headers)
+
+            print(response.text)
+        - lang: Java + Unirest
+          source: |-
+            HttpResponse<String> response = Unirest.get("https://us-east-2.manage.dynasend.net/v1/programs/program_01grz8nvrgem73h57aa9sh8qpq")
+              .header("Authorization", "Bearer REPLACE_BEARER_TOKEN")
+              .asString();
+        - lang: Ruby + Native
+          source: |-
+            require 'uri'
+            require 'net/http'
+            require 'openssl'
+
+            url = URI("https://us-east-2.manage.dynasend.net/v1/programs/program_01grz8nvrgem73h57aa9sh8qpq")
+
+            http = Net::HTTP.new(url.host, url.port)
+            http.use_ssl = true
+            http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+
+            request = Net::HTTP::Get.new(url)
+            request["Authorization"] = 'Bearer REPLACE_BEARER_TOKEN'
+
+            response = http.request(request)
+            puts response.read_body
+  /v1/banners:
+    get:
+      operationId: BannersGetBanners
+      summary: List all banners
+      description: Oldest banners will be first on the list.
+      parameters:
+        - name: limit
+          in: query
+          description: A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 25.
+          required: false
+          schema:
+            type: integer
+          example: 20
+        - name: cursor
+          in: query
+          description: Pagination cursor
+          required: false
+          schema:
+            type: string
+          example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      title: Banner
+                      description: A banner creative on your account. The click `url` is the stored template, not Liquid-rendered for a specific signature.
+                      type: object
+                      properties:
+                        id:
+                          description: Unique identifier for the Banner.
+                          type: string
+                          example: banner_01grz8nvrgem73h57aa9sh8qpq
+                          readOnly: true
+                        object:
+                          type: string
+                          enum:
+                            - banner
+                        name:
+                          type: string
+                          example: Spring Campaign
+                        url:
+                          description: Stored click URL. May contain Liquid; not rendered against a signature.
+                          type:
+                            - string
+                            - 'null'
+                          example: https://example.com/promo
+                        image_url:
+                          description: Public URL of the banner image.
+                          type: string
+                          example: https://cdn.example.com/banners/creative.png
+                        start_date:
+                          type:
+                            - string
+                            - 'null'
+                          format: date
+                          example: 2026-01-01
+                        end_date:
+                          type:
+                            - string
+                            - 'null'
+                          format: date
+                          example: 2026-12-31
+                        created_at:
+                          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2022-02-11T23:19:22-03:00
+                        updated_at:
+                          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2022-02-11T23:19:22-03:00
+                      additionalProperties: false
+                  links:
+                    description: Pagination links
+                    type: object
+                    properties:
+                      first:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      last:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      next:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures?cursor=eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                      prev:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures?cursor=eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                    title: Response Meta
+                  meta:
+                    description: Pagination metadata
+                    type: object
+                    properties:
+                      next_cursor:
+                        description: Next pagination cursor.
+                        type:
+                          - 'null'
+                          - string
+                        example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                      path:
+                        type: string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      per_page:
+                        type: number
+                        example: 25
+                      prev_cursor:
+                        description: Previous pagination cursor.
+                        type:
+                          - 'null'
+                          - string
+                        example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                    title: Response Meta
+                required:
+                  - data
+              example:
+                data:
+                  - id: banner_01grz8nvrgem73h57aa9sh8qpq
+                    object: banner
+                    name: Spring Campaign
+                    url: https://example.com/promo
+                    image_url: https://cdn.example.com/banners/creative.png
+                    start_date: 2026-01-01
+                    end_date: 2026-12-31
+                    created_at: 2021-07-05T12:24:32-03:00
+                    updated_at: 2021-07-05T12:24:32-03:00
+                links:
+                  first: null
+                  last: null
+                  next: null
+                  prev: null
+                meta:
+                  next_cursor: null
+                  path: https://us-east-2.manage.dynasend.net/v1/banners
+                  per_page: 25
+                  prev_cursor: null
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Unauthorized response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Unauthorized
+                    title: Unauthorized
+      tags:
+        - Banners
+      x-codeSamples:
+        - lang: Shell + Curl
+          source: |-
+            curl --request GET \
+              --url 'https://us-east-2.manage.dynasend.net/v1/banners?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE' \
+              --header 'Authorization: Bearer REPLACE_BEARER_TOKEN'
+        - lang: Node + Request
+          source: |
+            const request = require('request');
+
+            const options = {
+              method: 'GET',
+              url: 'https://us-east-2.manage.dynasend.net/v1/banners',
+              qs: {limit: 'SOME_INTEGER_VALUE', cursor: 'SOME_STRING_VALUE'},
+              headers: {Authorization: 'Bearer REPLACE_BEARER_TOKEN'}
+            };
+
+            request(options, function (error, response, body) {
+              if (error) throw new Error(error);
+
+              console.log(body);
+            });
+        - lang: Php + Http1
+          source: |-
+            <?php
+
+            $request = new HttpRequest();
+            $request->setUrl('https://us-east-2.manage.dynasend.net/v1/banners');
+            $request->setMethod(HTTP_METH_GET);
+
+            $request->setQueryData([
+              'limit' => 'SOME_INTEGER_VALUE',
+              'cursor' => 'SOME_STRING_VALUE'
+            ]);
+
+            $request->setHeaders([
+              'Authorization' => 'Bearer REPLACE_BEARER_TOKEN'
+            ]);
+
+            try {
+              $response = $request->send();
+
+              echo $response->getBody();
+            } catch (HttpException $ex) {
+              echo $ex;
+            }
+        - lang: Python + Requests
+          source: |-
+            import requests
+
+            url = "https://us-east-2.manage.dynasend.net/v1/banners"
+
+            querystring = {"limit":"SOME_INTEGER_VALUE","cursor":"SOME_STRING_VALUE"}
+
+            headers = {"Authorization": "Bearer REPLACE_BEARER_TOKEN"}
+
+            response = requests.request("GET", url, headers=headers, params=querystring)
+
+            print(response.text)
+        - lang: Java + Unirest
+          source: |-
+            HttpResponse<String> response = Unirest.get("https://us-east-2.manage.dynasend.net/v1/banners?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE")
+              .header("Authorization", "Bearer REPLACE_BEARER_TOKEN")
+              .asString();
+        - lang: Ruby + Native
+          source: |-
+            require 'uri'
+            require 'net/http'
+            require 'openssl'
+
+            url = URI("https://us-east-2.manage.dynasend.net/v1/banners?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE")
+
+            http = Net::HTTP.new(url.host, url.port)
+            http.use_ssl = true
+            http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+
+            request = Net::HTTP::Get.new(url)
+            request["Authorization"] = 'Bearer REPLACE_BEARER_TOKEN'
+
+            response = http.request(request)
+            puts response.read_body
+  /v1/banners/{id}:
+    get:
+      operationId: BannersGetBanner
+      summary: Retrieve a banner
+      description: Retrieve a banner.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: banner_01grz8nvrgem73h57aa9sh8qpq
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    description: A banner creative on your account. The click `url` is the stored template, not Liquid-rendered for a specific signature.
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        description: Unique identifier for the Banner.
+                        type: string
+                        example: banner_01grz8nvrgem73h57aa9sh8qpq
+                        readOnly: true
+                      object:
+                        type: string
+                        enum:
+                          - banner
+                      name:
+                        type: string
+                        example: Spring Campaign
+                      url:
+                        description: Stored click URL. May contain Liquid; not rendered against a signature.
+                        type:
+                          - string
+                          - 'null'
+                        example: https://example.com/promo
+                      image_url:
+                        description: Public URL of the banner image.
+                        type: string
+                        example: https://cdn.example.com/banners/creative.png
+                      start_date:
+                        type:
+                          - string
+                          - 'null'
+                        format: date
+                        example: 2026-01-01
+                      end_date:
+                        type:
+                          - string
+                          - 'null'
+                        format: date
+                        example: 2026-12-31
+                      created_at:
+                        description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                        type: string
+                        format: date-time
+                        example: 2022-02-11T23:19:22-03:00
+                      updated_at:
+                        description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                        type: string
+                        format: date-time
+                        example: 2022-02-11T23:19:22-03:00
+                    title: Banner
+                required:
+                  - data
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Unauthorized response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Unauthorized
+                    title: Unauthorized
+        '404':
+          description: Object not found
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Not Found response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Record not found
+                    title: Not Found
+      tags:
+        - Banners
+      x-codeSamples:
+        - lang: Shell + Curl
+          source: |-
+            curl --request GET \
+              --url https://us-east-2.manage.dynasend.net/v1/banners/banner_01grz8nvrgem73h57aa9sh8qpq \
+              --header 'Authorization: Bearer REPLACE_BEARER_TOKEN'
+        - lang: Node + Request
+          source: |
+            const request = require('request');
+
+            const options = {
+              method: 'GET',
+              url: 'https://us-east-2.manage.dynasend.net/v1/banners/banner_01grz8nvrgem73h57aa9sh8qpq',
+              headers: {Authorization: 'Bearer REPLACE_BEARER_TOKEN'}
+            };
+
+            request(options, function (error, response, body) {
+              if (error) throw new Error(error);
+
+              console.log(body);
+            });
+        - lang: Php + Http1
+          source: |-
+            <?php
+
+            $request = new HttpRequest();
+            $request->setUrl('https://us-east-2.manage.dynasend.net/v1/banners/banner_01grz8nvrgem73h57aa9sh8qpq');
+            $request->setMethod(HTTP_METH_GET);
+
+            $request->setHeaders([
+              'Authorization' => 'Bearer REPLACE_BEARER_TOKEN'
+            ]);
+
+            try {
+              $response = $request->send();
+
+              echo $response->getBody();
+            } catch (HttpException $ex) {
+              echo $ex;
+            }
+        - lang: Python + Requests
+          source: |-
+            import requests
+
+            url = "https://us-east-2.manage.dynasend.net/v1/banners/banner_01grz8nvrgem73h57aa9sh8qpq"
+
+            headers = {"Authorization": "Bearer REPLACE_BEARER_TOKEN"}
+
+            response = requests.request("GET", url, headers=headers)
+
+            print(response.text)
+        - lang: Java + Unirest
+          source: |-
+            HttpResponse<String> response = Unirest.get("https://us-east-2.manage.dynasend.net/v1/banners/banner_01grz8nvrgem73h57aa9sh8qpq")
+              .header("Authorization", "Bearer REPLACE_BEARER_TOKEN")
+              .asString();
+        - lang: Ruby + Native
+          source: |-
+            require 'uri'
+            require 'net/http'
+            require 'openssl'
+
+            url = URI("https://us-east-2.manage.dynasend.net/v1/banners/banner_01grz8nvrgem73h57aa9sh8qpq")
+
+            http = Net::HTTP.new(url.host, url.port)
+            http.use_ssl = true
+            http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+
+            request = Net::HTTP::Get.new(url)
+            request["Authorization"] = 'Bearer REPLACE_BEARER_TOKEN'
+
+            response = http.request(request)
+            puts response.read_body
+  /v1/signature-messages:
+    get:
+      operationId: SignatureMessagesGetSignatureMessages
+      summary: List all signature messages
+      description: Oldest signature messages will be first on the list.
+      parameters:
+        - name: limit
+          in: query
+          description: A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 25.
+          required: false
+          schema:
+            type: integer
+          example: 20
+        - name: cursor
+          in: query
+          description: Pagination cursor
+          required: false
+          schema:
+            type: string
+          example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      title: SignatureMessage
+                      description: Campaign copy that can appear in signatures.
+                      type: object
+                      properties:
+                        id:
+                          description: Unique identifier for the Signature Message.
+                          type: string
+                          example: sig_msg_01grz8nvrgem73h57aa9sh8qpq
+                          readOnly: true
+                        object:
+                          type: string
+                          enum:
+                            - signature_message
+                        name:
+                          type: string
+                          example: Holiday Greeting
+                        html_message:
+                          type:
+                            - string
+                            - 'null'
+                          example: <p>Happy holidays!</p>
+                        text_message:
+                          type:
+                            - string
+                            - 'null'
+                          example: Happy holidays!
+                        start_date:
+                          type:
+                            - string
+                            - 'null'
+                          format: date
+                          example: 2026-12-01
+                        end_date:
+                          type:
+                            - string
+                            - 'null'
+                          format: date
+                          example: 2027-01-05
+                        created_at:
+                          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2022-02-11T23:19:22-03:00
+                        updated_at:
+                          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2022-02-11T23:19:22-03:00
+                      additionalProperties: false
+                  links:
+                    description: Pagination links
+                    type: object
+                    properties:
+                      first:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      last:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      next:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures?cursor=eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                      prev:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures?cursor=eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                    title: Response Meta
+                  meta:
+                    description: Pagination metadata
+                    type: object
+                    properties:
+                      next_cursor:
+                        description: Next pagination cursor.
+                        type:
+                          - 'null'
+                          - string
+                        example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                      path:
+                        type: string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      per_page:
+                        type: number
+                        example: 25
+                      prev_cursor:
+                        description: Previous pagination cursor.
+                        type:
+                          - 'null'
+                          - string
+                        example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                    title: Response Meta
+                required:
+                  - data
+              example:
+                data:
+                  - id: sig_msg_01grz8nvrgem73h57aa9sh8qpq
+                    object: signature_message
+                    name: Holiday Greeting
+                    html_message: <p>Happy holidays!</p>
+                    text_message: Happy holidays!
+                    start_date: 2026-12-01
+                    end_date: 2027-01-05
+                    created_at: 2021-07-05T12:24:32-03:00
+                    updated_at: 2021-07-05T12:24:32-03:00
+                links:
+                  first: null
+                  last: null
+                  next: null
+                  prev: null
+                meta:
+                  next_cursor: null
+                  path: https://us-east-2.manage.dynasend.net/v1/signature-messages
+                  per_page: 25
+                  prev_cursor: null
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Unauthorized response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Unauthorized
+                    title: Unauthorized
+      tags:
+        - Signature Messages
+      x-codeSamples:
+        - lang: Shell + Curl
+          source: |-
+            curl --request GET \
+              --url 'https://us-east-2.manage.dynasend.net/v1/signature-messages?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE' \
+              --header 'Authorization: Bearer REPLACE_BEARER_TOKEN'
+        - lang: Node + Request
+          source: |
+            const request = require('request');
+
+            const options = {
+              method: 'GET',
+              url: 'https://us-east-2.manage.dynasend.net/v1/signature-messages',
+              qs: {limit: 'SOME_INTEGER_VALUE', cursor: 'SOME_STRING_VALUE'},
+              headers: {Authorization: 'Bearer REPLACE_BEARER_TOKEN'}
+            };
+
+            request(options, function (error, response, body) {
+              if (error) throw new Error(error);
+
+              console.log(body);
+            });
+        - lang: Php + Http1
+          source: |-
+            <?php
+
+            $request = new HttpRequest();
+            $request->setUrl('https://us-east-2.manage.dynasend.net/v1/signature-messages');
+            $request->setMethod(HTTP_METH_GET);
+
+            $request->setQueryData([
+              'limit' => 'SOME_INTEGER_VALUE',
+              'cursor' => 'SOME_STRING_VALUE'
+            ]);
+
+            $request->setHeaders([
+              'Authorization' => 'Bearer REPLACE_BEARER_TOKEN'
+            ]);
+
+            try {
+              $response = $request->send();
+
+              echo $response->getBody();
+            } catch (HttpException $ex) {
+              echo $ex;
+            }
+        - lang: Python + Requests
+          source: |-
+            import requests
+
+            url = "https://us-east-2.manage.dynasend.net/v1/signature-messages"
+
+            querystring = {"limit":"SOME_INTEGER_VALUE","cursor":"SOME_STRING_VALUE"}
+
+            headers = {"Authorization": "Bearer REPLACE_BEARER_TOKEN"}
+
+            response = requests.request("GET", url, headers=headers, params=querystring)
+
+            print(response.text)
+        - lang: Java + Unirest
+          source: |-
+            HttpResponse<String> response = Unirest.get("https://us-east-2.manage.dynasend.net/v1/signature-messages?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE")
+              .header("Authorization", "Bearer REPLACE_BEARER_TOKEN")
+              .asString();
+        - lang: Ruby + Native
+          source: |-
+            require 'uri'
+            require 'net/http'
+            require 'openssl'
+
+            url = URI("https://us-east-2.manage.dynasend.net/v1/signature-messages?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE")
+
+            http = Net::HTTP.new(url.host, url.port)
+            http.use_ssl = true
+            http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+
+            request = Net::HTTP::Get.new(url)
+            request["Authorization"] = 'Bearer REPLACE_BEARER_TOKEN'
+
+            response = http.request(request)
+            puts response.read_body
+  /v1/signature-messages/{id}:
+    get:
+      operationId: SignatureMessagesGetSignatureMessage
+      summary: Retrieve a signature message
+      description: Retrieve a signature message.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: sig_msg_01grz8nvrgem73h57aa9sh8qpq
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    description: Campaign copy that can appear in signatures.
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        description: Unique identifier for the Signature Message.
+                        type: string
+                        example: sig_msg_01grz8nvrgem73h57aa9sh8qpq
+                        readOnly: true
+                      object:
+                        type: string
+                        enum:
+                          - signature_message
+                      name:
+                        type: string
+                        example: Holiday Greeting
+                      html_message:
+                        type:
+                          - string
+                          - 'null'
+                        example: <p>Happy holidays!</p>
+                      text_message:
+                        type:
+                          - string
+                          - 'null'
+                        example: Happy holidays!
+                      start_date:
+                        type:
+                          - string
+                          - 'null'
+                        format: date
+                        example: 2026-12-01
+                      end_date:
+                        type:
+                          - string
+                          - 'null'
+                        format: date
+                        example: 2027-01-05
+                      created_at:
+                        description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                        type: string
+                        format: date-time
+                        example: 2022-02-11T23:19:22-03:00
+                      updated_at:
+                        description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                        type: string
+                        format: date-time
+                        example: 2022-02-11T23:19:22-03:00
+                    title: SignatureMessage
+                required:
+                  - data
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Unauthorized response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Unauthorized
+                    title: Unauthorized
+        '404':
+          description: Object not found
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Not Found response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Record not found
+                    title: Not Found
+      tags:
+        - Signature Messages
+      x-codeSamples:
+        - lang: Shell + Curl
+          source: |-
+            curl --request GET \
+              --url https://us-east-2.manage.dynasend.net/v1/signature-messages/sig_msg_01grz8nvrgem73h57aa9sh8qpq \
+              --header 'Authorization: Bearer REPLACE_BEARER_TOKEN'
+        - lang: Node + Request
+          source: |
+            const request = require('request');
+
+            const options = {
+              method: 'GET',
+              url: 'https://us-east-2.manage.dynasend.net/v1/signature-messages/sig_msg_01grz8nvrgem73h57aa9sh8qpq',
+              headers: {Authorization: 'Bearer REPLACE_BEARER_TOKEN'}
+            };
+
+            request(options, function (error, response, body) {
+              if (error) throw new Error(error);
+
+              console.log(body);
+            });
+        - lang: Php + Http1
+          source: |-
+            <?php
+
+            $request = new HttpRequest();
+            $request->setUrl('https://us-east-2.manage.dynasend.net/v1/signature-messages/sig_msg_01grz8nvrgem73h57aa9sh8qpq');
+            $request->setMethod(HTTP_METH_GET);
+
+            $request->setHeaders([
+              'Authorization' => 'Bearer REPLACE_BEARER_TOKEN'
+            ]);
+
+            try {
+              $response = $request->send();
+
+              echo $response->getBody();
+            } catch (HttpException $ex) {
+              echo $ex;
+            }
+        - lang: Python + Requests
+          source: |-
+            import requests
+
+            url = "https://us-east-2.manage.dynasend.net/v1/signature-messages/sig_msg_01grz8nvrgem73h57aa9sh8qpq"
+
+            headers = {"Authorization": "Bearer REPLACE_BEARER_TOKEN"}
+
+            response = requests.request("GET", url, headers=headers)
+
+            print(response.text)
+        - lang: Java + Unirest
+          source: |-
+            HttpResponse<String> response = Unirest.get("https://us-east-2.manage.dynasend.net/v1/signature-messages/sig_msg_01grz8nvrgem73h57aa9sh8qpq")
+              .header("Authorization", "Bearer REPLACE_BEARER_TOKEN")
+              .asString();
+        - lang: Ruby + Native
+          source: |-
+            require 'uri'
+            require 'net/http'
+            require 'openssl'
+
+            url = URI("https://us-east-2.manage.dynasend.net/v1/signature-messages/sig_msg_01grz8nvrgem73h57aa9sh8qpq")
+
+            http = Net::HTTP.new(url.host, url.port)
+            http.use_ssl = true
+            http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+
+            request = Net::HTTP::Get.new(url)
+            request["Authorization"] = 'Bearer REPLACE_BEARER_TOKEN'
+
+            response = http.request(request)
+            puts response.read_body
+  /v1/signature-groups:
+    get:
+      operationId: SignatureGroupsGetSignatureGroups
+      summary: List all signature groups
+      description: Oldest signature groups will be first on the list.
+      parameters:
+        - name: limit
+          in: query
+          description: A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 25.
+          required: false
+          schema:
+            type: integer
+          example: 20
+        - name: cursor
+          in: query
+          description: Pagination cursor
+          required: false
+          schema:
+            type: string
+          example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      title: SignatureGroup
+                      description: A named group of signatures on your account. Directory sync links are not included.
+                      type: object
+                      properties:
+                        id:
+                          description: Unique identifier for the Signature Group.
+                          type: string
+                          example: sig_grp_01grz8nvrgem73h57aa9sh8qpq
+                          readOnly: true
+                        object:
+                          type: string
+                          enum:
+                            - signature_group
+                        name:
+                          type: string
+                          example: Sales Team
+                        created_at:
+                          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2022-02-11T23:19:22-03:00
+                        updated_at:
+                          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2022-02-11T23:19:22-03:00
+                      additionalProperties: false
+                  links:
+                    description: Pagination links
+                    type: object
+                    properties:
+                      first:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      last:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      next:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures?cursor=eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                      prev:
+                        type:
+                          - 'null'
+                          - string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures?cursor=eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                    title: Response Meta
+                  meta:
+                    description: Pagination metadata
+                    type: object
+                    properties:
+                      next_cursor:
+                        description: Next pagination cursor.
+                        type:
+                          - 'null'
+                          - string
+                        example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                      path:
+                        type: string
+                        example: https://us-east-2.manage.dynasend.net/v1/signatures
+                      per_page:
+                        type: number
+                        example: 25
+                      prev_cursor:
+                        description: Previous pagination cursor.
+                        type:
+                          - 'null'
+                          - string
+                        example: eyJzaWduYXR1cmVzLmlkIjoxMjUwLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+                    title: Response Meta
+                required:
+                  - data
+              example:
+                data:
+                  - id: sig_grp_01grz8nvrgem73h57aa9sh8qpq
+                    object: signature_group
+                    name: Sales Team
+                    created_at: 2021-07-05T12:24:32-03:00
+                    updated_at: 2021-07-05T12:24:32-03:00
+                links:
+                  first: null
+                  last: null
+                  next: null
+                  prev: null
+                meta:
+                  next_cursor: null
+                  path: https://us-east-2.manage.dynasend.net/v1/signature-groups
+                  per_page: 25
+                  prev_cursor: null
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Unauthorized response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Unauthorized
+                    title: Unauthorized
+      tags:
+        - Signature Groups
+      x-codeSamples:
+        - lang: Shell + Curl
+          source: |-
+            curl --request GET \
+              --url 'https://us-east-2.manage.dynasend.net/v1/signature-groups?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE' \
+              --header 'Authorization: Bearer REPLACE_BEARER_TOKEN'
+        - lang: Node + Request
+          source: |
+            const request = require('request');
+
+            const options = {
+              method: 'GET',
+              url: 'https://us-east-2.manage.dynasend.net/v1/signature-groups',
+              qs: {limit: 'SOME_INTEGER_VALUE', cursor: 'SOME_STRING_VALUE'},
+              headers: {Authorization: 'Bearer REPLACE_BEARER_TOKEN'}
+            };
+
+            request(options, function (error, response, body) {
+              if (error) throw new Error(error);
+
+              console.log(body);
+            });
+        - lang: Php + Http1
+          source: |-
+            <?php
+
+            $request = new HttpRequest();
+            $request->setUrl('https://us-east-2.manage.dynasend.net/v1/signature-groups');
+            $request->setMethod(HTTP_METH_GET);
+
+            $request->setQueryData([
+              'limit' => 'SOME_INTEGER_VALUE',
+              'cursor' => 'SOME_STRING_VALUE'
+            ]);
+
+            $request->setHeaders([
+              'Authorization' => 'Bearer REPLACE_BEARER_TOKEN'
+            ]);
+
+            try {
+              $response = $request->send();
+
+              echo $response->getBody();
+            } catch (HttpException $ex) {
+              echo $ex;
+            }
+        - lang: Python + Requests
+          source: |-
+            import requests
+
+            url = "https://us-east-2.manage.dynasend.net/v1/signature-groups"
+
+            querystring = {"limit":"SOME_INTEGER_VALUE","cursor":"SOME_STRING_VALUE"}
+
+            headers = {"Authorization": "Bearer REPLACE_BEARER_TOKEN"}
+
+            response = requests.request("GET", url, headers=headers, params=querystring)
+
+            print(response.text)
+        - lang: Java + Unirest
+          source: |-
+            HttpResponse<String> response = Unirest.get("https://us-east-2.manage.dynasend.net/v1/signature-groups?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE")
+              .header("Authorization", "Bearer REPLACE_BEARER_TOKEN")
+              .asString();
+        - lang: Ruby + Native
+          source: |-
+            require 'uri'
+            require 'net/http'
+            require 'openssl'
+
+            url = URI("https://us-east-2.manage.dynasend.net/v1/signature-groups?limit=SOME_INTEGER_VALUE&cursor=SOME_STRING_VALUE")
+
+            http = Net::HTTP.new(url.host, url.port)
+            http.use_ssl = true
+            http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+
+            request = Net::HTTP::Get.new(url)
+            request["Authorization"] = 'Bearer REPLACE_BEARER_TOKEN'
+
+            response = http.request(request)
+            puts response.read_body
+  /v1/signature-groups/{id}:
+    get:
+      operationId: SignatureGroupsGetSignatureGroup
+      summary: Retrieve a signature group
+      description: Retrieve a signature group.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: sig_grp_01grz8nvrgem73h57aa9sh8qpq
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    description: A named group of signatures on your account. Directory sync links are not included.
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        description: Unique identifier for the Signature Group.
+                        type: string
+                        example: sig_grp_01grz8nvrgem73h57aa9sh8qpq
+                        readOnly: true
+                      object:
+                        type: string
+                        enum:
+                          - signature_group
+                      name:
+                        type: string
+                        example: Sales Team
+                      created_at:
+                        description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                        type: string
+                        format: date-time
+                        example: 2022-02-11T23:19:22-03:00
+                      updated_at:
+                        description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                        type: string
+                        format: date-time
+                        example: 2022-02-11T23:19:22-03:00
+                    title: SignatureGroup
+                required:
+                  - data
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Unauthorized response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Unauthorized
+                    title: Unauthorized
+        '404':
+          description: Object not found
+          content:
+            application/json:
+              schema:
+                properties:
+                  data:
+                    description: Not Found response
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Record not found
+                    title: Not Found
+      tags:
+        - Signature Groups
+      x-codeSamples:
+        - lang: Shell + Curl
+          source: |-
+            curl --request GET \
+              --url https://us-east-2.manage.dynasend.net/v1/signature-groups/sig_grp_01grz8nvrgem73h57aa9sh8qpq \
+              --header 'Authorization: Bearer REPLACE_BEARER_TOKEN'
+        - lang: Node + Request
+          source: |
+            const request = require('request');
+
+            const options = {
+              method: 'GET',
+              url: 'https://us-east-2.manage.dynasend.net/v1/signature-groups/sig_grp_01grz8nvrgem73h57aa9sh8qpq',
+              headers: {Authorization: 'Bearer REPLACE_BEARER_TOKEN'}
+            };
+
+            request(options, function (error, response, body) {
+              if (error) throw new Error(error);
+
+              console.log(body);
+            });
+        - lang: Php + Http1
+          source: |-
+            <?php
+
+            $request = new HttpRequest();
+            $request->setUrl('https://us-east-2.manage.dynasend.net/v1/signature-groups/sig_grp_01grz8nvrgem73h57aa9sh8qpq');
+            $request->setMethod(HTTP_METH_GET);
+
+            $request->setHeaders([
+              'Authorization' => 'Bearer REPLACE_BEARER_TOKEN'
+            ]);
+
+            try {
+              $response = $request->send();
+
+              echo $response->getBody();
+            } catch (HttpException $ex) {
+              echo $ex;
+            }
+        - lang: Python + Requests
+          source: |-
+            import requests
+
+            url = "https://us-east-2.manage.dynasend.net/v1/signature-groups/sig_grp_01grz8nvrgem73h57aa9sh8qpq"
+
+            headers = {"Authorization": "Bearer REPLACE_BEARER_TOKEN"}
+
+            response = requests.request("GET", url, headers=headers)
+
+            print(response.text)
+        - lang: Java + Unirest
+          source: |-
+            HttpResponse<String> response = Unirest.get("https://us-east-2.manage.dynasend.net/v1/signature-groups/sig_grp_01grz8nvrgem73h57aa9sh8qpq")
+              .header("Authorization", "Bearer REPLACE_BEARER_TOKEN")
+              .asString();
+        - lang: Ruby + Native
+          source: |-
+            require 'uri'
+            require 'net/http'
+            require 'openssl'
+
+            url = URI("https://us-east-2.manage.dynasend.net/v1/signature-groups/sig_grp_01grz8nvrgem73h57aa9sh8qpq")
+
+            http = Net::HTTP.new(url.host, url.port)
+            http.use_ssl = true
+            http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+
+            request = Net::HTTP::Get.new(url)
+            request["Authorization"] = 'Bearer REPLACE_BEARER_TOKEN'
+
+            response = http.request(request)
+            puts response.read_body
 components:
   parameters:
     cursor:
@@ -942,20 +3147,49 @@ components:
           readOnly: true
         program:
           description: |
-            Program properties.
+            Program assigned to this signature. Includes the stable program id.
           type:
             - object
             - 'null'
           example:
+            id: program_01grz8nvrgem73h57aa9sh8qpq
             name: Default Program
-          additionalProperties:
-            maxLength: 500
-            type:
-              - string
-              - 'null'
-              - number
-              - boolean
-          properties: {}
+          additionalProperties: false
+          properties:
+            id:
+              type: string
+              example: program_01grz8nvrgem73h57aa9sh8qpq
+            name:
+              type: string
+              example: Default Program
+        location:
+          description: |
+            Directly assigned location, if any. This is not the inheritance cascade.
+          type:
+            - object
+            - 'null'
+          example:
+            id: location_01grz8nvrgem73h57aa9sh8qpq
+          additionalProperties: false
+          properties:
+            id:
+              type: string
+              example: location_01grz8nvrgem73h57aa9sh8qpq
+        groups:
+          description: |
+            Signature groups this signature belongs to.
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: sig_grp_01grz8nvrgem73h57aa9sh8qpq
+            additionalProperties: false
+            required:
+              - id
+          example:
+            - id: sig_grp_01grz8nvrgem73h57aa9sh8qpq
         created_at:
           description: 'Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8). Example: `2015-10-21T08:29:31-03:00`.'
           type: string
@@ -1045,6 +3279,268 @@ components:
           type: string
       additionalProperties: false
       title: Rendered Signature
+    Location:
+      description: An office or address on your account.
+      type: object
+      properties:
+        id:
+          description: Unique identifier for the Location.
+          type: string
+          example: location_01grz8nvrgem73h57aa9sh8qpq
+          readOnly: true
+        object:
+          type: string
+          enum:
+            - location
+        name:
+          type: string
+          example: Headquarters
+        address_line_1:
+          type:
+            - string
+            - 'null'
+          example: 123 Main St
+        address_line_2:
+          type:
+            - string
+            - 'null'
+          example: Suite 400
+        city:
+          type:
+            - string
+            - 'null'
+          example: Austin
+        state:
+          type:
+            - string
+            - 'null'
+          example: TX
+        postal_code:
+          type:
+            - string
+            - 'null'
+          example: '78701'
+        country:
+          type:
+            - string
+            - 'null'
+          example: US
+        latitude:
+          type:
+            - string
+            - 'null'
+          example: '30.2672'
+        longitude:
+          type:
+            - string
+            - 'null'
+          example: '-97.7431'
+        map_url:
+          type:
+            - string
+            - 'null'
+          example: https://maps.example.com/hq
+        formatted:
+          description: Joined postal address for display.
+          type: string
+          example: 123 Main St, Austin, TX, 78701, US
+        metadata:
+          description: Account-defined location metadata fields.
+          type:
+            - object
+            - 'null'
+          example:
+            phone: 555-0100
+          additionalProperties:
+            maxLength: 500
+            type:
+              - string
+              - 'null'
+              - number
+              - boolean
+        recently_moved:
+          type: boolean
+          example: false
+        recently_moved_start_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          example: 2026-01-01
+        recently_moved_end_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          example: 2026-03-01
+        created_at:
+          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+        updated_at:
+          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+      additionalProperties: false
+      title: Location
+    Program:
+      description: A thin Program record on your account. Templates and form definitions are not included.
+      type: object
+      properties:
+        id:
+          description: Unique identifier for the Program.
+          type: string
+          example: program_01grz8nvrgem73h57aa9sh8qpq
+          readOnly: true
+        object:
+          type: string
+          enum:
+            - program
+        name:
+          type: string
+          example: Default Program
+        created_at:
+          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+        updated_at:
+          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+      additionalProperties: false
+      title: Program
+    Banner:
+      description: A banner creative on your account. The click `url` is the stored template, not Liquid-rendered for a specific signature.
+      type: object
+      properties:
+        id:
+          description: Unique identifier for the Banner.
+          type: string
+          example: banner_01grz8nvrgem73h57aa9sh8qpq
+          readOnly: true
+        object:
+          type: string
+          enum:
+            - banner
+        name:
+          type: string
+          example: Spring Campaign
+        url:
+          description: Stored click URL. May contain Liquid; not rendered against a signature.
+          type:
+            - string
+            - 'null'
+          example: https://example.com/promo
+        image_url:
+          description: Public URL of the banner image.
+          type: string
+          example: https://cdn.example.com/banners/creative.png
+        start_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          example: 2026-01-01
+        end_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          example: 2026-12-31
+        created_at:
+          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+        updated_at:
+          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+      additionalProperties: false
+      title: Banner
+    SignatureMessage:
+      description: Campaign copy that can appear in signatures.
+      type: object
+      properties:
+        id:
+          description: Unique identifier for the Signature Message.
+          type: string
+          example: sig_msg_01grz8nvrgem73h57aa9sh8qpq
+          readOnly: true
+        object:
+          type: string
+          enum:
+            - signature_message
+        name:
+          type: string
+          example: Holiday Greeting
+        html_message:
+          type:
+            - string
+            - 'null'
+          example: <p>Happy holidays!</p>
+        text_message:
+          type:
+            - string
+            - 'null'
+          example: Happy holidays!
+        start_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          example: 2026-12-01
+        end_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          example: 2027-01-05
+        created_at:
+          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+        updated_at:
+          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+      additionalProperties: false
+      title: SignatureMessage
+    SignatureGroup:
+      description: A named group of signatures on your account. Directory sync links are not included.
+      type: object
+      properties:
+        id:
+          description: Unique identifier for the Signature Group.
+          type: string
+          example: sig_grp_01grz8nvrgem73h57aa9sh8qpq
+          readOnly: true
+        object:
+          type: string
+          enum:
+            - signature_group
+        name:
+          type: string
+          example: Sales Team
+        created_at:
+          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+        updated_at:
+          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+      additionalProperties: false
+      title: SignatureGroup
     WebhookEventSignatureData:
       description: |-
         Minimal signature reference included on `signature.published` and
@@ -1176,20 +3672,49 @@ components:
           readOnly: true
         program:
           description: |
-            Program properties.
+            Program assigned to this signature. Includes the stable program id.
           type:
             - object
             - 'null'
           example:
+            id: program_01grz8nvrgem73h57aa9sh8qpq
             name: Default Program
-          additionalProperties:
-            maxLength: 500
-            type:
-              - string
-              - 'null'
-              - number
-              - boolean
-          properties: {}
+          additionalProperties: false
+          properties:
+            id:
+              type: string
+              example: program_01grz8nvrgem73h57aa9sh8qpq
+            name:
+              type: string
+              example: Default Program
+        location:
+          description: |
+            Directly assigned location, if any. This is not the inheritance cascade.
+          type:
+            - object
+            - 'null'
+          example:
+            id: location_01grz8nvrgem73h57aa9sh8qpq
+          additionalProperties: false
+          properties:
+            id:
+              type: string
+              example: location_01grz8nvrgem73h57aa9sh8qpq
+        groups:
+          description: |
+            Signature groups this signature belongs to.
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: sig_grp_01grz8nvrgem73h57aa9sh8qpq
+            additionalProperties: false
+            required:
+              - id
+          example:
+            - id: sig_grp_01grz8nvrgem73h57aa9sh8qpq
         created_at:
           description: 'Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8). Example: `2015-10-21T08:29:31-03:00`.'
           type: string
@@ -1202,6 +3727,268 @@ components:
           example: 2022-02-11T23:19:22-03:00
       additionalProperties: false
       title: Signature
+    location:
+      description: An office or address on your account.
+      type: object
+      properties:
+        id:
+          description: Unique identifier for the Location.
+          type: string
+          example: location_01grz8nvrgem73h57aa9sh8qpq
+          readOnly: true
+        object:
+          type: string
+          enum:
+            - location
+        name:
+          type: string
+          example: Headquarters
+        address_line_1:
+          type:
+            - string
+            - 'null'
+          example: 123 Main St
+        address_line_2:
+          type:
+            - string
+            - 'null'
+          example: Suite 400
+        city:
+          type:
+            - string
+            - 'null'
+          example: Austin
+        state:
+          type:
+            - string
+            - 'null'
+          example: TX
+        postal_code:
+          type:
+            - string
+            - 'null'
+          example: '78701'
+        country:
+          type:
+            - string
+            - 'null'
+          example: US
+        latitude:
+          type:
+            - string
+            - 'null'
+          example: '30.2672'
+        longitude:
+          type:
+            - string
+            - 'null'
+          example: '-97.7431'
+        map_url:
+          type:
+            - string
+            - 'null'
+          example: https://maps.example.com/hq
+        formatted:
+          description: Joined postal address for display.
+          type: string
+          example: 123 Main St, Austin, TX, 78701, US
+        metadata:
+          description: Account-defined location metadata fields.
+          type:
+            - object
+            - 'null'
+          example:
+            phone: 555-0100
+          additionalProperties:
+            maxLength: 500
+            type:
+              - string
+              - 'null'
+              - number
+              - boolean
+        recently_moved:
+          type: boolean
+          example: false
+        recently_moved_start_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          example: 2026-01-01
+        recently_moved_end_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          example: 2026-03-01
+        created_at:
+          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+        updated_at:
+          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+      additionalProperties: false
+      title: Location
+    program:
+      description: A thin Program record on your account. Templates and form definitions are not included.
+      type: object
+      properties:
+        id:
+          description: Unique identifier for the Program.
+          type: string
+          example: program_01grz8nvrgem73h57aa9sh8qpq
+          readOnly: true
+        object:
+          type: string
+          enum:
+            - program
+        name:
+          type: string
+          example: Default Program
+        created_at:
+          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+        updated_at:
+          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+      additionalProperties: false
+      title: Program
+    banner:
+      description: A banner creative on your account. The click `url` is the stored template, not Liquid-rendered for a specific signature.
+      type: object
+      properties:
+        id:
+          description: Unique identifier for the Banner.
+          type: string
+          example: banner_01grz8nvrgem73h57aa9sh8qpq
+          readOnly: true
+        object:
+          type: string
+          enum:
+            - banner
+        name:
+          type: string
+          example: Spring Campaign
+        url:
+          description: Stored click URL. May contain Liquid; not rendered against a signature.
+          type:
+            - string
+            - 'null'
+          example: https://example.com/promo
+        image_url:
+          description: Public URL of the banner image.
+          type: string
+          example: https://cdn.example.com/banners/creative.png
+        start_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          example: 2026-01-01
+        end_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          example: 2026-12-31
+        created_at:
+          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+        updated_at:
+          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+      additionalProperties: false
+      title: Banner
+    signatureMessage:
+      description: Campaign copy that can appear in signatures.
+      type: object
+      properties:
+        id:
+          description: Unique identifier for the Signature Message.
+          type: string
+          example: sig_msg_01grz8nvrgem73h57aa9sh8qpq
+          readOnly: true
+        object:
+          type: string
+          enum:
+            - signature_message
+        name:
+          type: string
+          example: Holiday Greeting
+        html_message:
+          type:
+            - string
+            - 'null'
+          example: <p>Happy holidays!</p>
+        text_message:
+          type:
+            - string
+            - 'null'
+          example: Happy holidays!
+        start_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          example: 2026-12-01
+        end_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          example: 2027-01-05
+        created_at:
+          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+        updated_at:
+          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+      additionalProperties: false
+      title: SignatureMessage
+    signatureGroup:
+      description: A named group of signatures on your account. Directory sync links are not included.
+      type: object
+      properties:
+        id:
+          description: Unique identifier for the Signature Group.
+          type: string
+          example: sig_grp_01grz8nvrgem73h57aa9sh8qpq
+          readOnly: true
+        object:
+          type: string
+          enum:
+            - signature_group
+        name:
+          type: string
+          example: Sales Team
+        created_at:
+          description: Time at which the object was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+        updated_at:
+          description: Time at which the object was last updated. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2022-02-11T23:19:22-03:00
+      additionalProperties: false
+      title: SignatureGroup
     webhookEvent:
       description: |-
         Thin envelope Dynasend POSTs to a webhook endpoint. Field data and rendered
@@ -1302,6 +4089,13 @@ components:
         id: sig_01grz8nvrgem73h57aa9sh8qpq
         object: signature
         email: someone@company.com
+        program:
+          id: program_01grz8nvrgem73h57aa9sh8qpq
+          name: Default Program
+        location:
+          id: location_01grz8nvrgem73h57aa9sh8qpq
+        groups:
+          - id: sig_grp_01grz8nvrgem73h57aa9sh8qpq
         created_at: 2021-07-05T12:24:32-03:00
         updated_at: 2021-07-05T12:24:32-03:00
   securitySchemes:
@@ -1317,6 +4111,31 @@ tags:
       This object represents a signature of your account.
 
       <SchemaDefinition schemaRef="#/components/schemas/signature" exampleRef="#/components/examples/signature" showReadOnly={true} showWriteOnly={true} />
+  - name: Locations
+    description: |
+      An office or address on your account.
+
+      <SchemaDefinition schemaRef="#/components/schemas/location" showReadOnly={true} showWriteOnly={true} />
+  - name: Programs
+    description: |
+      A thin Program record on your account. Templates and form definitions are not included.
+
+      <SchemaDefinition schemaRef="#/components/schemas/program" showReadOnly={true} showWriteOnly={true} />
+  - name: Banners
+    description: |
+      A banner creative on your account.
+
+      <SchemaDefinition schemaRef="#/components/schemas/banner" showReadOnly={true} showWriteOnly={true} />
+  - name: Signature Messages
+    description: |
+      Campaign copy that can appear in signatures.
+
+      <SchemaDefinition schemaRef="#/components/schemas/signatureMessage" showReadOnly={true} showWriteOnly={true} />
+  - name: Signature Groups
+    description: |
+      A named group of signatures on your account.
+
+      <SchemaDefinition schemaRef="#/components/schemas/signatureGroup" showReadOnly={true} showWriteOnly={true} />
   - name: Webhooks
     description: |
       Outbound webhook events Dynasend POSTs to your webhook endpoints.

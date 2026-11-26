@@ -4,6 +4,18 @@
       "id": "sig_01grz8nvrgem73h57aa9sh8qpq",
       "object": "signature",
       "email": "someone@company.com",
+      "program": {
+        "id": "program_01grz8nvrgem73h57aa9sh8qpq",
+        "name": "Default Program"
+      },
+      "location": {
+        "id": "location_01grz8nvrgem73h57aa9sh8qpq"
+      },
+      "groups": [
+        {
+          "id": "sig_grp_01grz8nvrgem73h57aa9sh8qpq"
+        }
+      ],
       "created_at": "2021-07-05T12:24:32-03:00",
       "updated_at": "2021-07-05T12:24:32-03:00"
     }
