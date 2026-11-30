@@ -29,11 +29,17 @@ info:
 
     ## Events
 
-    | Type                  | Description                              |
-    | --------------------- | ---------------------------------------- |
-    | `signature.published` | Live signature written for one person    |
-    | `signature.removed`   | Live signature taken down for one person |
-    | `webhook.test`        | Manual test from Nova; `data` is null    |
+    | Type                  | Description                                   |
+    | --------------------- | --------------------------------------------- |
+    | `signature.published` | Live signature written for one person         |
+    | `signature.removed`   | Live signature taken down for one person      |
+    | `click.recorded`      | Non-bot tracked signature link click          |
+    | `csat.submitted`      | CSAT score submitted (not feedback follow-up) |
+    | `webhook.test`        | Manual test from Nova; `data` is null         |
+
+    Endpoints store an explicit subscription list. Nova **All events** persists the
+    types that exist at save time; existing endpoints do not auto-gain new types
+    until re-saved. Impressions are not webhook events.
 
     ## Delivery
 
@@ -66,7 +72,7 @@ info:
   x-logo:
     url: https://docs.dynasend.com/img/logo.svg
     altText: Dynasend
-  version: 2026-11-26
+  version: 2026-11-30
 servers:
   - url: https://us-east-2.manage.dynasend.net
     description: US API server
@@ -2478,6 +2484,171 @@ components:
         - object
         - email
       title: Webhook event signature data
+    WebhookEventClickData:
+      description: |-
+        Thin click payload for `click.recorded`. Emitted only for non-bot clicks.
+        IP, user agent, referer, and recipient hash are omitted.
+      type: object
+      properties:
+        id:
+          description: Integer SignatureClickEvent id as a string (no pretty ULID).
+          type: string
+          example: '12345'
+        object:
+          type: string
+          enum:
+            - signature_click_event
+        clicked_at:
+          description: Time at which the click was recorded. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2026-11-30T21:18:00+00:00
+        is_unique:
+          description: Whether this click counted as unique for tracking dedupe.
+          type: boolean
+          example: true
+        signature:
+          description: |-
+            Minimal signature reference included on `signature.published` and
+            `signature.removed`. Fetch the full Signature from the signatures API.
+          type: object
+          additionalProperties: false
+          properties:
+            id:
+              description: Pretty ULID of the Signature.
+              type: string
+              example: sig_01hxyzexample000000000000
+            object:
+              type: string
+              enum:
+                - signature
+            email:
+              description: Signature email address.
+              type: string
+              format: email
+              example: jane@example.com
+          required:
+            - id
+            - object
+            - email
+          title: Webhook event signature data
+        link:
+          type: object
+          additionalProperties: false
+          properties:
+            id:
+              description: Pretty ULID of the SignatureClickLink.
+              type: string
+              example: link_01hxyzexample000000000000
+            object:
+              type: string
+              enum:
+                - signature_click_link
+            destination_url:
+              description: Destination URL the tracked link redirects to.
+              type: string
+              format: uri
+              example: https://example.com/promo
+          required:
+            - id
+            - object
+            - destination_url
+      additionalProperties: false
+      required:
+        - id
+        - object
+        - clicked_at
+        - is_unique
+        - signature
+        - link
+      title: Webhook event click data
+    WebhookEventCsatData:
+      description: |-
+        Thin CSAT rating payload for `csat.submitted`. Emitted when the score is
+        created. Feedback updates (comment / email) do not emit a second event.
+      type: object
+      properties:
+        id:
+          description: Pretty ULID of the CSAT rating.
+          type: string
+          example: csat_rating_01hxyzexample000000000000
+        object:
+          type: string
+          enum:
+            - csat_rating
+        rated_at:
+          description: Time at which the score was submitted. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2026-11-30T21:18:00+00:00
+        score:
+          description: Raw score selected by the respondent.
+          type: integer
+          example: 4
+        scale:
+          description: Maximum score on the CSAT scale.
+          type: integer
+          example: 5
+        computed_score:
+          description: Score divided by scale, fixed to two decimal places.
+          type: string
+          example: '0.80'
+        signature:
+          description: |-
+            Minimal signature reference included on `signature.published` and
+            `signature.removed`. Fetch the full Signature from the signatures API.
+          type: object
+          additionalProperties: false
+          properties:
+            id:
+              description: Pretty ULID of the Signature.
+              type: string
+              example: sig_01hxyzexample000000000000
+            object:
+              type: string
+              enum:
+                - signature
+            email:
+              description: Signature email address.
+              type: string
+              format: email
+              example: jane@example.com
+          required:
+            - id
+            - object
+            - email
+          title: Webhook event signature data
+        csat_config:
+          type: object
+          additionalProperties: false
+          properties:
+            id:
+              description: Pretty ULID of the CSAT configuration.
+              type: string
+              example: csat_config_01hxyzexample000000000000
+            object:
+              type: string
+              enum:
+                - csat_config
+            name:
+              description: Display name of the CSAT configuration.
+              type: string
+              example: Default survey
+          required:
+            - id
+            - object
+            - name
+      additionalProperties: false
+      required:
+        - id
+        - object
+        - rated_at
+        - score
+        - scale
+        - computed_score
+        - signature
+        - csat_config
+      title: Webhook event CSAT data
     WebhookEvent:
       description: |-
         Thin envelope Dynasend POSTs to a webhook endpoint. Field data and rendered
@@ -2499,6 +2670,8 @@ components:
           enum:
             - signature.published
             - signature.removed
+            - click.recorded
+            - csat.submitted
             - webhook.test
         account:
           description: Pretty ULID of the Account that owns the webhook endpoint.
@@ -2510,7 +2683,9 @@ components:
           format: date-time
           example: 2026-11-26T15:44:00+00:00
         data:
-          description: Signature summary for signature events. Null for `webhook.test`.
+          description: |-
+            Event payload. Signature summary for signature events, click or CSAT
+            payload for those types, or null for `webhook.test`.
           oneOf:
             - type: 'null'
             - title: Webhook event signature data
@@ -2536,6 +2711,169 @@ components:
                   type: string
                   format: email
                   example: jane@example.com
+              additionalProperties: false
+            - title: Webhook event click data
+              description: |-
+                Thin click payload for `click.recorded`. Emitted only for non-bot clicks.
+                IP, user agent, referer, and recipient hash are omitted.
+              type: object
+              required:
+                - id
+                - object
+                - clicked_at
+                - is_unique
+                - signature
+                - link
+              properties:
+                id:
+                  description: Integer SignatureClickEvent id as a string (no pretty ULID).
+                  type: string
+                  example: '12345'
+                object:
+                  type: string
+                  enum:
+                    - signature_click_event
+                clicked_at:
+                  description: Time at which the click was recorded. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                  type: string
+                  format: date-time
+                  example: 2026-11-30T21:18:00+00:00
+                is_unique:
+                  description: Whether this click counted as unique for tracking dedupe.
+                  type: boolean
+                  example: true
+                signature:
+                  description: |-
+                    Minimal signature reference included on `signature.published` and
+                    `signature.removed`. Fetch the full Signature from the signatures API.
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    id:
+                      description: Pretty ULID of the Signature.
+                      type: string
+                      example: sig_01hxyzexample000000000000
+                    object:
+                      type: string
+                      enum:
+                        - signature
+                    email:
+                      description: Signature email address.
+                      type: string
+                      format: email
+                      example: jane@example.com
+                  required:
+                    - id
+                    - object
+                    - email
+                  title: Webhook event signature data
+                link:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    id:
+                      description: Pretty ULID of the SignatureClickLink.
+                      type: string
+                      example: link_01hxyzexample000000000000
+                    object:
+                      type: string
+                      enum:
+                        - signature_click_link
+                    destination_url:
+                      description: Destination URL the tracked link redirects to.
+                      type: string
+                      format: uri
+                      example: https://example.com/promo
+                  required:
+                    - id
+                    - object
+                    - destination_url
+              additionalProperties: false
+            - title: Webhook event CSAT data
+              description: |-
+                Thin CSAT rating payload for `csat.submitted`. Emitted when the score is
+                created. Feedback updates (comment / email) do not emit a second event.
+              type: object
+              required:
+                - id
+                - object
+                - rated_at
+                - score
+                - scale
+                - computed_score
+                - signature
+                - csat_config
+              properties:
+                id:
+                  description: Pretty ULID of the CSAT rating.
+                  type: string
+                  example: csat_rating_01hxyzexample000000000000
+                object:
+                  type: string
+                  enum:
+                    - csat_rating
+                rated_at:
+                  description: Time at which the score was submitted. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                  type: string
+                  format: date-time
+                  example: 2026-11-30T21:18:00+00:00
+                score:
+                  description: Raw score selected by the respondent.
+                  type: integer
+                  example: 4
+                scale:
+                  description: Maximum score on the CSAT scale.
+                  type: integer
+                  example: 5
+                computed_score:
+                  description: Score divided by scale, fixed to two decimal places.
+                  type: string
+                  example: '0.80'
+                signature:
+                  description: |-
+                    Minimal signature reference included on `signature.published` and
+                    `signature.removed`. Fetch the full Signature from the signatures API.
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    id:
+                      description: Pretty ULID of the Signature.
+                      type: string
+                      example: sig_01hxyzexample000000000000
+                    object:
+                      type: string
+                      enum:
+                        - signature
+                    email:
+                      description: Signature email address.
+                      type: string
+                      format: email
+                      example: jane@example.com
+                  required:
+                    - id
+                    - object
+                    - email
+                  title: Webhook event signature data
+                csat_config:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    id:
+                      description: Pretty ULID of the CSAT configuration.
+                      type: string
+                      example: csat_config_01hxyzexample000000000000
+                    object:
+                      type: string
+                      enum:
+                        - csat_config
+                    name:
+                      description: Display name of the CSAT configuration.
+                      type: string
+                      example: Default survey
+                  required:
+                    - id
+                    - object
+                    - name
               additionalProperties: false
       additionalProperties: false
       required:
@@ -2922,6 +3260,8 @@ components:
           enum:
             - signature.published
             - signature.removed
+            - click.recorded
+            - csat.submitted
             - webhook.test
         account:
           description: Pretty ULID of the Account that owns the webhook endpoint.
@@ -2933,7 +3273,9 @@ components:
           format: date-time
           example: 2026-11-26T15:44:00+00:00
         data:
-          description: Signature summary for signature events. Null for `webhook.test`.
+          description: |-
+            Event payload. Signature summary for signature events, click or CSAT
+            payload for those types, or null for `webhook.test`.
           oneOf:
             - type: 'null'
             - title: Webhook event signature data
@@ -2959,6 +3301,169 @@ components:
                   type: string
                   format: email
                   example: jane@example.com
+              additionalProperties: false
+            - title: Webhook event click data
+              description: |-
+                Thin click payload for `click.recorded`. Emitted only for non-bot clicks.
+                IP, user agent, referer, and recipient hash are omitted.
+              type: object
+              required:
+                - id
+                - object
+                - clicked_at
+                - is_unique
+                - signature
+                - link
+              properties:
+                id:
+                  description: Integer SignatureClickEvent id as a string (no pretty ULID).
+                  type: string
+                  example: '12345'
+                object:
+                  type: string
+                  enum:
+                    - signature_click_event
+                clicked_at:
+                  description: Time at which the click was recorded. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                  type: string
+                  format: date-time
+                  example: 2026-11-30T21:18:00+00:00
+                is_unique:
+                  description: Whether this click counted as unique for tracking dedupe.
+                  type: boolean
+                  example: true
+                signature:
+                  description: |-
+                    Minimal signature reference included on `signature.published` and
+                    `signature.removed`. Fetch the full Signature from the signatures API.
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    id:
+                      description: Pretty ULID of the Signature.
+                      type: string
+                      example: sig_01hxyzexample000000000000
+                    object:
+                      type: string
+                      enum:
+                        - signature
+                    email:
+                      description: Signature email address.
+                      type: string
+                      format: email
+                      example: jane@example.com
+                  required:
+                    - id
+                    - object
+                    - email
+                  title: Webhook event signature data
+                link:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    id:
+                      description: Pretty ULID of the SignatureClickLink.
+                      type: string
+                      example: link_01hxyzexample000000000000
+                    object:
+                      type: string
+                      enum:
+                        - signature_click_link
+                    destination_url:
+                      description: Destination URL the tracked link redirects to.
+                      type: string
+                      format: uri
+                      example: https://example.com/promo
+                  required:
+                    - id
+                    - object
+                    - destination_url
+              additionalProperties: false
+            - title: Webhook event CSAT data
+              description: |-
+                Thin CSAT rating payload for `csat.submitted`. Emitted when the score is
+                created. Feedback updates (comment / email) do not emit a second event.
+              type: object
+              required:
+                - id
+                - object
+                - rated_at
+                - score
+                - scale
+                - computed_score
+                - signature
+                - csat_config
+              properties:
+                id:
+                  description: Pretty ULID of the CSAT rating.
+                  type: string
+                  example: csat_rating_01hxyzexample000000000000
+                object:
+                  type: string
+                  enum:
+                    - csat_rating
+                rated_at:
+                  description: Time at which the score was submitted. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                  type: string
+                  format: date-time
+                  example: 2026-11-30T21:18:00+00:00
+                score:
+                  description: Raw score selected by the respondent.
+                  type: integer
+                  example: 4
+                scale:
+                  description: Maximum score on the CSAT scale.
+                  type: integer
+                  example: 5
+                computed_score:
+                  description: Score divided by scale, fixed to two decimal places.
+                  type: string
+                  example: '0.80'
+                signature:
+                  description: |-
+                    Minimal signature reference included on `signature.published` and
+                    `signature.removed`. Fetch the full Signature from the signatures API.
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    id:
+                      description: Pretty ULID of the Signature.
+                      type: string
+                      example: sig_01hxyzexample000000000000
+                    object:
+                      type: string
+                      enum:
+                        - signature
+                    email:
+                      description: Signature email address.
+                      type: string
+                      format: email
+                      example: jane@example.com
+                  required:
+                    - id
+                    - object
+                    - email
+                  title: Webhook event signature data
+                csat_config:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    id:
+                      description: Pretty ULID of the CSAT configuration.
+                      type: string
+                      example: csat_config_01hxyzexample000000000000
+                    object:
+                      type: string
+                      enum:
+                        - csat_config
+                    name:
+                      description: Display name of the CSAT configuration.
+                      type: string
+                      example: Default survey
+                  required:
+                    - id
+                    - object
+                    - name
               additionalProperties: false
       additionalProperties: false
       required:
@@ -2994,6 +3499,171 @@ components:
         - object
         - email
       title: Webhook event signature data
+    webhookEventClickData:
+      description: |-
+        Thin click payload for `click.recorded`. Emitted only for non-bot clicks.
+        IP, user agent, referer, and recipient hash are omitted.
+      type: object
+      properties:
+        id:
+          description: Integer SignatureClickEvent id as a string (no pretty ULID).
+          type: string
+          example: '12345'
+        object:
+          type: string
+          enum:
+            - signature_click_event
+        clicked_at:
+          description: Time at which the click was recorded. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2026-11-30T21:18:00+00:00
+        is_unique:
+          description: Whether this click counted as unique for tracking dedupe.
+          type: boolean
+          example: true
+        signature:
+          description: |-
+            Minimal signature reference included on `signature.published` and
+            `signature.removed`. Fetch the full Signature from the signatures API.
+          type: object
+          additionalProperties: false
+          properties:
+            id:
+              description: Pretty ULID of the Signature.
+              type: string
+              example: sig_01hxyzexample000000000000
+            object:
+              type: string
+              enum:
+                - signature
+            email:
+              description: Signature email address.
+              type: string
+              format: email
+              example: jane@example.com
+          required:
+            - id
+            - object
+            - email
+          title: Webhook event signature data
+        link:
+          type: object
+          additionalProperties: false
+          properties:
+            id:
+              description: Pretty ULID of the SignatureClickLink.
+              type: string
+              example: link_01hxyzexample000000000000
+            object:
+              type: string
+              enum:
+                - signature_click_link
+            destination_url:
+              description: Destination URL the tracked link redirects to.
+              type: string
+              format: uri
+              example: https://example.com/promo
+          required:
+            - id
+            - object
+            - destination_url
+      additionalProperties: false
+      required:
+        - id
+        - object
+        - clicked_at
+        - is_unique
+        - signature
+        - link
+      title: Webhook event click data
+    webhookEventCsatData:
+      description: |-
+        Thin CSAT rating payload for `csat.submitted`. Emitted when the score is
+        created. Feedback updates (comment / email) do not emit a second event.
+      type: object
+      properties:
+        id:
+          description: Pretty ULID of the CSAT rating.
+          type: string
+          example: csat_rating_01hxyzexample000000000000
+        object:
+          type: string
+          enum:
+            - csat_rating
+        rated_at:
+          description: Time at which the score was submitted. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+          type: string
+          format: date-time
+          example: 2026-11-30T21:18:00+00:00
+        score:
+          description: Raw score selected by the respondent.
+          type: integer
+          example: 4
+        scale:
+          description: Maximum score on the CSAT scale.
+          type: integer
+          example: 5
+        computed_score:
+          description: Score divided by scale, fixed to two decimal places.
+          type: string
+          example: '0.80'
+        signature:
+          description: |-
+            Minimal signature reference included on `signature.published` and
+            `signature.removed`. Fetch the full Signature from the signatures API.
+          type: object
+          additionalProperties: false
+          properties:
+            id:
+              description: Pretty ULID of the Signature.
+              type: string
+              example: sig_01hxyzexample000000000000
+            object:
+              type: string
+              enum:
+                - signature
+            email:
+              description: Signature email address.
+              type: string
+              format: email
+              example: jane@example.com
+          required:
+            - id
+            - object
+            - email
+          title: Webhook event signature data
+        csat_config:
+          type: object
+          additionalProperties: false
+          properties:
+            id:
+              description: Pretty ULID of the CSAT configuration.
+              type: string
+              example: csat_config_01hxyzexample000000000000
+            object:
+              type: string
+              enum:
+                - csat_config
+            name:
+              description: Display name of the CSAT configuration.
+              type: string
+              example: Default survey
+          required:
+            - id
+            - object
+            - name
+      additionalProperties: false
+      required:
+        - id
+        - object
+        - rated_at
+        - score
+        - scale
+        - computed_score
+        - signature
+        - csat_config
+      title: Webhook event CSAT data
   examples:
     signature:
       summary: Sample Signature
@@ -3093,6 +3763,8 @@ webhooks:
                   enum:
                     - signature.published
                     - signature.removed
+                    - click.recorded
+                    - csat.submitted
                     - webhook.test
                 account:
                   description: Pretty ULID of the Account that owns the webhook endpoint.
@@ -3104,7 +3776,9 @@ webhooks:
                   format: date-time
                   example: 2026-11-26T15:44:00+00:00
                 data:
-                  description: Signature summary for signature events. Null for `webhook.test`.
+                  description: |-
+                    Event payload. Signature summary for signature events, click or CSAT
+                    payload for those types, or null for `webhook.test`.
                   oneOf:
                     - type: 'null'
                     - title: Webhook event signature data
@@ -3130,6 +3804,169 @@ webhooks:
                           type: string
                           format: email
                           example: jane@example.com
+                      additionalProperties: false
+                    - title: Webhook event click data
+                      description: |-
+                        Thin click payload for `click.recorded`. Emitted only for non-bot clicks.
+                        IP, user agent, referer, and recipient hash are omitted.
+                      type: object
+                      required:
+                        - id
+                        - object
+                        - clicked_at
+                        - is_unique
+                        - signature
+                        - link
+                      properties:
+                        id:
+                          description: Integer SignatureClickEvent id as a string (no pretty ULID).
+                          type: string
+                          example: '12345'
+                        object:
+                          type: string
+                          enum:
+                            - signature_click_event
+                        clicked_at:
+                          description: Time at which the click was recorded. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2026-11-30T21:18:00+00:00
+                        is_unique:
+                          description: Whether this click counted as unique for tracking dedupe.
+                          type: boolean
+                          example: true
+                        signature:
+                          description: |-
+                            Minimal signature reference included on `signature.published` and
+                            `signature.removed`. Fetch the full Signature from the signatures API.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the Signature.
+                              type: string
+                              example: sig_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature
+                            email:
+                              description: Signature email address.
+                              type: string
+                              format: email
+                              example: jane@example.com
+                          required:
+                            - id
+                            - object
+                            - email
+                          title: Webhook event signature data
+                        link:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the SignatureClickLink.
+                              type: string
+                              example: link_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature_click_link
+                            destination_url:
+                              description: Destination URL the tracked link redirects to.
+                              type: string
+                              format: uri
+                              example: https://example.com/promo
+                          required:
+                            - id
+                            - object
+                            - destination_url
+                      additionalProperties: false
+                    - title: Webhook event CSAT data
+                      description: |-
+                        Thin CSAT rating payload for `csat.submitted`. Emitted when the score is
+                        created. Feedback updates (comment / email) do not emit a second event.
+                      type: object
+                      required:
+                        - id
+                        - object
+                        - rated_at
+                        - score
+                        - scale
+                        - computed_score
+                        - signature
+                        - csat_config
+                      properties:
+                        id:
+                          description: Pretty ULID of the CSAT rating.
+                          type: string
+                          example: csat_rating_01hxyzexample000000000000
+                        object:
+                          type: string
+                          enum:
+                            - csat_rating
+                        rated_at:
+                          description: Time at which the score was submitted. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2026-11-30T21:18:00+00:00
+                        score:
+                          description: Raw score selected by the respondent.
+                          type: integer
+                          example: 4
+                        scale:
+                          description: Maximum score on the CSAT scale.
+                          type: integer
+                          example: 5
+                        computed_score:
+                          description: Score divided by scale, fixed to two decimal places.
+                          type: string
+                          example: '0.80'
+                        signature:
+                          description: |-
+                            Minimal signature reference included on `signature.published` and
+                            `signature.removed`. Fetch the full Signature from the signatures API.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the Signature.
+                              type: string
+                              example: sig_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature
+                            email:
+                              description: Signature email address.
+                              type: string
+                              format: email
+                              example: jane@example.com
+                          required:
+                            - id
+                            - object
+                            - email
+                          title: Webhook event signature data
+                        csat_config:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the CSAT configuration.
+                              type: string
+                              example: csat_config_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - csat_config
+                            name:
+                              description: Display name of the CSAT configuration.
+                              type: string
+                              example: Default survey
+                          required:
+                            - id
+                            - object
+                            - name
                       additionalProperties: false
               additionalProperties: false
               required:
@@ -3189,6 +4026,8 @@ webhooks:
                   enum:
                     - signature.published
                     - signature.removed
+                    - click.recorded
+                    - csat.submitted
                     - webhook.test
                 account:
                   description: Pretty ULID of the Account that owns the webhook endpoint.
@@ -3200,7 +4039,9 @@ webhooks:
                   format: date-time
                   example: 2026-11-26T15:44:00+00:00
                 data:
-                  description: Signature summary for signature events. Null for `webhook.test`.
+                  description: |-
+                    Event payload. Signature summary for signature events, click or CSAT
+                    payload for those types, or null for `webhook.test`.
                   oneOf:
                     - type: 'null'
                     - title: Webhook event signature data
@@ -3227,6 +4068,169 @@ webhooks:
                           format: email
                           example: jane@example.com
                       additionalProperties: false
+                    - title: Webhook event click data
+                      description: |-
+                        Thin click payload for `click.recorded`. Emitted only for non-bot clicks.
+                        IP, user agent, referer, and recipient hash are omitted.
+                      type: object
+                      required:
+                        - id
+                        - object
+                        - clicked_at
+                        - is_unique
+                        - signature
+                        - link
+                      properties:
+                        id:
+                          description: Integer SignatureClickEvent id as a string (no pretty ULID).
+                          type: string
+                          example: '12345'
+                        object:
+                          type: string
+                          enum:
+                            - signature_click_event
+                        clicked_at:
+                          description: Time at which the click was recorded. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2026-11-30T21:18:00+00:00
+                        is_unique:
+                          description: Whether this click counted as unique for tracking dedupe.
+                          type: boolean
+                          example: true
+                        signature:
+                          description: |-
+                            Minimal signature reference included on `signature.published` and
+                            `signature.removed`. Fetch the full Signature from the signatures API.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the Signature.
+                              type: string
+                              example: sig_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature
+                            email:
+                              description: Signature email address.
+                              type: string
+                              format: email
+                              example: jane@example.com
+                          required:
+                            - id
+                            - object
+                            - email
+                          title: Webhook event signature data
+                        link:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the SignatureClickLink.
+                              type: string
+                              example: link_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature_click_link
+                            destination_url:
+                              description: Destination URL the tracked link redirects to.
+                              type: string
+                              format: uri
+                              example: https://example.com/promo
+                          required:
+                            - id
+                            - object
+                            - destination_url
+                      additionalProperties: false
+                    - title: Webhook event CSAT data
+                      description: |-
+                        Thin CSAT rating payload for `csat.submitted`. Emitted when the score is
+                        created. Feedback updates (comment / email) do not emit a second event.
+                      type: object
+                      required:
+                        - id
+                        - object
+                        - rated_at
+                        - score
+                        - scale
+                        - computed_score
+                        - signature
+                        - csat_config
+                      properties:
+                        id:
+                          description: Pretty ULID of the CSAT rating.
+                          type: string
+                          example: csat_rating_01hxyzexample000000000000
+                        object:
+                          type: string
+                          enum:
+                            - csat_rating
+                        rated_at:
+                          description: Time at which the score was submitted. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2026-11-30T21:18:00+00:00
+                        score:
+                          description: Raw score selected by the respondent.
+                          type: integer
+                          example: 4
+                        scale:
+                          description: Maximum score on the CSAT scale.
+                          type: integer
+                          example: 5
+                        computed_score:
+                          description: Score divided by scale, fixed to two decimal places.
+                          type: string
+                          example: '0.80'
+                        signature:
+                          description: |-
+                            Minimal signature reference included on `signature.published` and
+                            `signature.removed`. Fetch the full Signature from the signatures API.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the Signature.
+                              type: string
+                              example: sig_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature
+                            email:
+                              description: Signature email address.
+                              type: string
+                              format: email
+                              example: jane@example.com
+                          required:
+                            - id
+                            - object
+                            - email
+                          title: Webhook event signature data
+                        csat_config:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the CSAT configuration.
+                              type: string
+                              example: csat_config_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - csat_config
+                            name:
+                              description: Display name of the CSAT configuration.
+                              type: string
+                              example: Default survey
+                          required:
+                            - id
+                            - object
+                            - name
+                      additionalProperties: false
               additionalProperties: false
               required:
                 - id
@@ -3248,6 +4252,552 @@ webhooks:
                     id: sig_01hxyzexample000000000000
                     object: signature
                     email: jane@example.com
+      responses:
+        2XX:
+          description: Acknowledge the delivery. Any non-2xx response is retried.
+      tags:
+        - Webhooks
+  clickRecorded:
+    post:
+      operationId: webhookClickRecorded
+      summary: click.recorded
+      description: |
+        Sent after a non-bot tracked signature link click is recorded.
+        Bot-classified clicks are not delivered. Deduplicate on `id`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              description: |-
+                Thin envelope Dynasend POSTs to a webhook endpoint. Field data and rendered
+                HTML stay on the signatures API. Deduplicate on `id`.
+              type: object
+              properties:
+                id:
+                  description: Stable webhook delivery / event identifier. Reused across retries.
+                  type: string
+                  example: evt_01hxyzexample000000000000
+                object:
+                  type: string
+                  enum:
+                    - event
+                type:
+                  description: Webhook event type.
+                  type: string
+                  example: signature.published
+                  enum:
+                    - signature.published
+                    - signature.removed
+                    - click.recorded
+                    - csat.submitted
+                    - webhook.test
+                account:
+                  description: Pretty ULID of the Account that owns the webhook endpoint.
+                  type: string
+                  example: acct_01hxyzexample000000000000
+                created_at:
+                  description: Time at which the event was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                  type: string
+                  format: date-time
+                  example: 2026-11-26T15:44:00+00:00
+                data:
+                  description: |-
+                    Event payload. Signature summary for signature events, click or CSAT
+                    payload for those types, or null for `webhook.test`.
+                  oneOf:
+                    - type: 'null'
+                    - title: Webhook event signature data
+                      description: |-
+                        Minimal signature reference included on `signature.published` and
+                        `signature.removed`. Fetch the full Signature from the signatures API.
+                      type: object
+                      required:
+                        - id
+                        - object
+                        - email
+                      properties:
+                        id:
+                          description: Pretty ULID of the Signature.
+                          type: string
+                          example: sig_01hxyzexample000000000000
+                        object:
+                          type: string
+                          enum:
+                            - signature
+                        email:
+                          description: Signature email address.
+                          type: string
+                          format: email
+                          example: jane@example.com
+                      additionalProperties: false
+                    - title: Webhook event click data
+                      description: |-
+                        Thin click payload for `click.recorded`. Emitted only for non-bot clicks.
+                        IP, user agent, referer, and recipient hash are omitted.
+                      type: object
+                      required:
+                        - id
+                        - object
+                        - clicked_at
+                        - is_unique
+                        - signature
+                        - link
+                      properties:
+                        id:
+                          description: Integer SignatureClickEvent id as a string (no pretty ULID).
+                          type: string
+                          example: '12345'
+                        object:
+                          type: string
+                          enum:
+                            - signature_click_event
+                        clicked_at:
+                          description: Time at which the click was recorded. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2026-11-30T21:18:00+00:00
+                        is_unique:
+                          description: Whether this click counted as unique for tracking dedupe.
+                          type: boolean
+                          example: true
+                        signature:
+                          description: |-
+                            Minimal signature reference included on `signature.published` and
+                            `signature.removed`. Fetch the full Signature from the signatures API.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the Signature.
+                              type: string
+                              example: sig_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature
+                            email:
+                              description: Signature email address.
+                              type: string
+                              format: email
+                              example: jane@example.com
+                          required:
+                            - id
+                            - object
+                            - email
+                          title: Webhook event signature data
+                        link:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the SignatureClickLink.
+                              type: string
+                              example: link_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature_click_link
+                            destination_url:
+                              description: Destination URL the tracked link redirects to.
+                              type: string
+                              format: uri
+                              example: https://example.com/promo
+                          required:
+                            - id
+                            - object
+                            - destination_url
+                      additionalProperties: false
+                    - title: Webhook event CSAT data
+                      description: |-
+                        Thin CSAT rating payload for `csat.submitted`. Emitted when the score is
+                        created. Feedback updates (comment / email) do not emit a second event.
+                      type: object
+                      required:
+                        - id
+                        - object
+                        - rated_at
+                        - score
+                        - scale
+                        - computed_score
+                        - signature
+                        - csat_config
+                      properties:
+                        id:
+                          description: Pretty ULID of the CSAT rating.
+                          type: string
+                          example: csat_rating_01hxyzexample000000000000
+                        object:
+                          type: string
+                          enum:
+                            - csat_rating
+                        rated_at:
+                          description: Time at which the score was submitted. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2026-11-30T21:18:00+00:00
+                        score:
+                          description: Raw score selected by the respondent.
+                          type: integer
+                          example: 4
+                        scale:
+                          description: Maximum score on the CSAT scale.
+                          type: integer
+                          example: 5
+                        computed_score:
+                          description: Score divided by scale, fixed to two decimal places.
+                          type: string
+                          example: '0.80'
+                        signature:
+                          description: |-
+                            Minimal signature reference included on `signature.published` and
+                            `signature.removed`. Fetch the full Signature from the signatures API.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the Signature.
+                              type: string
+                              example: sig_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature
+                            email:
+                              description: Signature email address.
+                              type: string
+                              format: email
+                              example: jane@example.com
+                          required:
+                            - id
+                            - object
+                            - email
+                          title: Webhook event signature data
+                        csat_config:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the CSAT configuration.
+                              type: string
+                              example: csat_config_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - csat_config
+                            name:
+                              description: Display name of the CSAT configuration.
+                              type: string
+                              example: Default survey
+                          required:
+                            - id
+                            - object
+                            - name
+                      additionalProperties: false
+              additionalProperties: false
+              required:
+                - id
+                - object
+                - type
+                - account
+                - created_at
+                - data
+              title: Webhook event
+            examples:
+              recorded:
+                value:
+                  id: evt_01hxyzexample000000000003
+                  object: event
+                  type: click.recorded
+                  account: acct_01hxyzexample000000000000
+                  created_at: 2026-11-30T21:18:00+00:00
+                  data:
+                    id: '12345'
+                    object: signature_click_event
+                    clicked_at: 2026-11-30T21:18:00+00:00
+                    is_unique: true
+                    signature:
+                      id: sig_01hxyzexample000000000000
+                      object: signature
+                      email: jane@example.com
+                    link:
+                      id: link_01hxyzexample000000000000
+                      object: signature_click_link
+                      destination_url: https://example.com/promo
+      responses:
+        2XX:
+          description: Acknowledge the delivery. Any non-2xx response is retried.
+      tags:
+        - Webhooks
+  csatSubmitted:
+    post:
+      operationId: webhookCsatSubmitted
+      summary: csat.submitted
+      description: |
+        Sent when a CSAT score rating is created. Feedback updates do not
+        emit a second event. Deduplicate on `id`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              description: |-
+                Thin envelope Dynasend POSTs to a webhook endpoint. Field data and rendered
+                HTML stay on the signatures API. Deduplicate on `id`.
+              type: object
+              properties:
+                id:
+                  description: Stable webhook delivery / event identifier. Reused across retries.
+                  type: string
+                  example: evt_01hxyzexample000000000000
+                object:
+                  type: string
+                  enum:
+                    - event
+                type:
+                  description: Webhook event type.
+                  type: string
+                  example: signature.published
+                  enum:
+                    - signature.published
+                    - signature.removed
+                    - click.recorded
+                    - csat.submitted
+                    - webhook.test
+                account:
+                  description: Pretty ULID of the Account that owns the webhook endpoint.
+                  type: string
+                  example: acct_01hxyzexample000000000000
+                created_at:
+                  description: Time at which the event was created. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                  type: string
+                  format: date-time
+                  example: 2026-11-26T15:44:00+00:00
+                data:
+                  description: |-
+                    Event payload. Signature summary for signature events, click or CSAT
+                    payload for those types, or null for `webhook.test`.
+                  oneOf:
+                    - type: 'null'
+                    - title: Webhook event signature data
+                      description: |-
+                        Minimal signature reference included on `signature.published` and
+                        `signature.removed`. Fetch the full Signature from the signatures API.
+                      type: object
+                      required:
+                        - id
+                        - object
+                        - email
+                      properties:
+                        id:
+                          description: Pretty ULID of the Signature.
+                          type: string
+                          example: sig_01hxyzexample000000000000
+                        object:
+                          type: string
+                          enum:
+                            - signature
+                        email:
+                          description: Signature email address.
+                          type: string
+                          format: email
+                          example: jane@example.com
+                      additionalProperties: false
+                    - title: Webhook event click data
+                      description: |-
+                        Thin click payload for `click.recorded`. Emitted only for non-bot clicks.
+                        IP, user agent, referer, and recipient hash are omitted.
+                      type: object
+                      required:
+                        - id
+                        - object
+                        - clicked_at
+                        - is_unique
+                        - signature
+                        - link
+                      properties:
+                        id:
+                          description: Integer SignatureClickEvent id as a string (no pretty ULID).
+                          type: string
+                          example: '12345'
+                        object:
+                          type: string
+                          enum:
+                            - signature_click_event
+                        clicked_at:
+                          description: Time at which the click was recorded. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2026-11-30T21:18:00+00:00
+                        is_unique:
+                          description: Whether this click counted as unique for tracking dedupe.
+                          type: boolean
+                          example: true
+                        signature:
+                          description: |-
+                            Minimal signature reference included on `signature.published` and
+                            `signature.removed`. Fetch the full Signature from the signatures API.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the Signature.
+                              type: string
+                              example: sig_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature
+                            email:
+                              description: Signature email address.
+                              type: string
+                              format: email
+                              example: jane@example.com
+                          required:
+                            - id
+                            - object
+                            - email
+                          title: Webhook event signature data
+                        link:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the SignatureClickLink.
+                              type: string
+                              example: link_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature_click_link
+                            destination_url:
+                              description: Destination URL the tracked link redirects to.
+                              type: string
+                              format: uri
+                              example: https://example.com/promo
+                          required:
+                            - id
+                            - object
+                            - destination_url
+                      additionalProperties: false
+                    - title: Webhook event CSAT data
+                      description: |-
+                        Thin CSAT rating payload for `csat.submitted`. Emitted when the score is
+                        created. Feedback updates (comment / email) do not emit a second event.
+                      type: object
+                      required:
+                        - id
+                        - object
+                        - rated_at
+                        - score
+                        - scale
+                        - computed_score
+                        - signature
+                        - csat_config
+                      properties:
+                        id:
+                          description: Pretty ULID of the CSAT rating.
+                          type: string
+                          example: csat_rating_01hxyzexample000000000000
+                        object:
+                          type: string
+                          enum:
+                            - csat_rating
+                        rated_at:
+                          description: Time at which the score was submitted. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2026-11-30T21:18:00+00:00
+                        score:
+                          description: Raw score selected by the respondent.
+                          type: integer
+                          example: 4
+                        scale:
+                          description: Maximum score on the CSAT scale.
+                          type: integer
+                          example: 5
+                        computed_score:
+                          description: Score divided by scale, fixed to two decimal places.
+                          type: string
+                          example: '0.80'
+                        signature:
+                          description: |-
+                            Minimal signature reference included on `signature.published` and
+                            `signature.removed`. Fetch the full Signature from the signatures API.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the Signature.
+                              type: string
+                              example: sig_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature
+                            email:
+                              description: Signature email address.
+                              type: string
+                              format: email
+                              example: jane@example.com
+                          required:
+                            - id
+                            - object
+                            - email
+                          title: Webhook event signature data
+                        csat_config:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the CSAT configuration.
+                              type: string
+                              example: csat_config_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - csat_config
+                            name:
+                              description: Display name of the CSAT configuration.
+                              type: string
+                              example: Default survey
+                          required:
+                            - id
+                            - object
+                            - name
+                      additionalProperties: false
+              additionalProperties: false
+              required:
+                - id
+                - object
+                - type
+                - account
+                - created_at
+                - data
+              title: Webhook event
+            examples:
+              submitted:
+                value:
+                  id: evt_01hxyzexample000000000004
+                  object: event
+                  type: csat.submitted
+                  account: acct_01hxyzexample000000000000
+                  created_at: 2026-11-30T21:18:00+00:00
+                  data:
+                    id: csat_rating_01hxyzexample000000000000
+                    object: csat_rating
+                    rated_at: 2026-11-30T21:18:00+00:00
+                    score: 4
+                    scale: 5
+                    computed_score: '0.80'
+                    signature:
+                      id: sig_01hxyzexample000000000000
+                      object: signature
+                      email: jane@example.com
+                    csat_config:
+                      id: csat_config_01hxyzexample000000000000
+                      object: csat_config
+                      name: Default survey
       responses:
         2XX:
           description: Acknowledge the delivery. Any non-2xx response is retried.
@@ -3285,6 +4835,8 @@ webhooks:
                   enum:
                     - signature.published
                     - signature.removed
+                    - click.recorded
+                    - csat.submitted
                     - webhook.test
                 account:
                   description: Pretty ULID of the Account that owns the webhook endpoint.
@@ -3296,7 +4848,9 @@ webhooks:
                   format: date-time
                   example: 2026-11-26T15:44:00+00:00
                 data:
-                  description: Signature summary for signature events. Null for `webhook.test`.
+                  description: |-
+                    Event payload. Signature summary for signature events, click or CSAT
+                    payload for those types, or null for `webhook.test`.
                   oneOf:
                     - type: 'null'
                     - title: Webhook event signature data
@@ -3322,6 +4876,169 @@ webhooks:
                           type: string
                           format: email
                           example: jane@example.com
+                      additionalProperties: false
+                    - title: Webhook event click data
+                      description: |-
+                        Thin click payload for `click.recorded`. Emitted only for non-bot clicks.
+                        IP, user agent, referer, and recipient hash are omitted.
+                      type: object
+                      required:
+                        - id
+                        - object
+                        - clicked_at
+                        - is_unique
+                        - signature
+                        - link
+                      properties:
+                        id:
+                          description: Integer SignatureClickEvent id as a string (no pretty ULID).
+                          type: string
+                          example: '12345'
+                        object:
+                          type: string
+                          enum:
+                            - signature_click_event
+                        clicked_at:
+                          description: Time at which the click was recorded. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2026-11-30T21:18:00+00:00
+                        is_unique:
+                          description: Whether this click counted as unique for tracking dedupe.
+                          type: boolean
+                          example: true
+                        signature:
+                          description: |-
+                            Minimal signature reference included on `signature.published` and
+                            `signature.removed`. Fetch the full Signature from the signatures API.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the Signature.
+                              type: string
+                              example: sig_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature
+                            email:
+                              description: Signature email address.
+                              type: string
+                              format: email
+                              example: jane@example.com
+                          required:
+                            - id
+                            - object
+                            - email
+                          title: Webhook event signature data
+                        link:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the SignatureClickLink.
+                              type: string
+                              example: link_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature_click_link
+                            destination_url:
+                              description: Destination URL the tracked link redirects to.
+                              type: string
+                              format: uri
+                              example: https://example.com/promo
+                          required:
+                            - id
+                            - object
+                            - destination_url
+                      additionalProperties: false
+                    - title: Webhook event CSAT data
+                      description: |-
+                        Thin CSAT rating payload for `csat.submitted`. Emitted when the score is
+                        created. Feedback updates (comment / email) do not emit a second event.
+                      type: object
+                      required:
+                        - id
+                        - object
+                        - rated_at
+                        - score
+                        - scale
+                        - computed_score
+                        - signature
+                        - csat_config
+                      properties:
+                        id:
+                          description: Pretty ULID of the CSAT rating.
+                          type: string
+                          example: csat_rating_01hxyzexample000000000000
+                        object:
+                          type: string
+                          enum:
+                            - csat_rating
+                        rated_at:
+                          description: Time at which the score was submitted. Formatting follows [RFC3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+                          type: string
+                          format: date-time
+                          example: 2026-11-30T21:18:00+00:00
+                        score:
+                          description: Raw score selected by the respondent.
+                          type: integer
+                          example: 4
+                        scale:
+                          description: Maximum score on the CSAT scale.
+                          type: integer
+                          example: 5
+                        computed_score:
+                          description: Score divided by scale, fixed to two decimal places.
+                          type: string
+                          example: '0.80'
+                        signature:
+                          description: |-
+                            Minimal signature reference included on `signature.published` and
+                            `signature.removed`. Fetch the full Signature from the signatures API.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the Signature.
+                              type: string
+                              example: sig_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - signature
+                            email:
+                              description: Signature email address.
+                              type: string
+                              format: email
+                              example: jane@example.com
+                          required:
+                            - id
+                            - object
+                            - email
+                          title: Webhook event signature data
+                        csat_config:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            id:
+                              description: Pretty ULID of the CSAT configuration.
+                              type: string
+                              example: csat_config_01hxyzexample000000000000
+                            object:
+                              type: string
+                              enum:
+                                - csat_config
+                            name:
+                              description: Display name of the CSAT configuration.
+                              type: string
+                              example: Default survey
+                          required:
+                            - id
+                            - object
+                            - name
                       additionalProperties: false
               additionalProperties: false
               required:
